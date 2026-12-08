@@ -5,8 +5,8 @@ Type: task
 Repo: homelab
 Source: maintainer request 2026-10-16; research in [playnite-research.md](../playnite-research.md)
 
-Playnite is the front end in flat, UEVR and direct mode, but two parts of its library don't work
-from the couch:
+Playnite is the front end in FlatStream, VRStream and FlatDirect, but two parts of its library
+don't work from the couch:
 
 - EA app games launch, then Playnite decides they stopped, runs the post-game script and comes back
   over the game. The plugin that imports them, Josef's Origin plugin, has been deleted.
@@ -22,13 +22,14 @@ from the couch:
   `origin2://game/launch/?offerIds=<contentId>`, Tracking mode Process name set to the real exe
   (no `.exe`, case-sensitive), Initial tracking delay 30000–60000 ms, and "Include library
   integration play actions" unticked. This waits for the real game without blocking Playnite, and
-  06's "After game started" script gets the game's PID, not a launcher stub's. Only games that show
-  the problem get one.
+  a game-start script (06 may add one) gets the game's PID, not a launcher stub's. Only games that
+  show the problem get one.
 - **Dolphin for GameCube/Wii, Eden for Switch,** on Playnite's built-in profiles. Playnite's own
   Switch download list is `[eden, sudachi]`; Sudachi has stalled. Ryubing is the fallback and needs
   no custom profile: Playnite's Ryujinx profile matches its `Ryujinx.exe`.
-- **Every emulator launches fullscreen and exits on a controller combo without Guide.** tvOS may
-  keep the Guide button for itself (unverified), and Eden's default exit uses Home (Guide).
+- **Every emulator launches fullscreen and exits on a controller combo without Guide.** tvOS
+  keeps the Guide button for itself (community reports), and Eden's default exit uses Home
+  (Guide).
   Exit combos: Dolphin Stop on `` `Back` & `Start` ``, which quits it in batch mode; Eden Exit on
   L+Plus+Minus. Now Playing is the fallback for a hung game.
 - **Keys and firmware come from an owned Switch,** dumped with Lockpick_RCM.

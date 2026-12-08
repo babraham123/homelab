@@ -1,5 +1,12 @@
 # Air Link in the gaming VM: research
 
+**Superseded for the streamer, 2026-12-01.** The VR modes use Virtual Desktop, not Air Link; see
+[virtual-desktop-research.md](virtual-desktop-research.md). What still applies here: the VM and
+GPU passthrough findings, the OVRService facts (VRStream may still run it), the Windows firewall profile
+advice, the RDP and console session notes, and the Wi-Fi section. The pairing, Oculus Debug Tool,
+bitrate and codec findings are Air Link's own and no longer used. The issue numbers below refer to
+the tickets as they were on 2026-10-12.
+
 Research for 01 and 04, 2026-10-12. Primary sources first. Community reports are marked
 (community); claims no source confirms are marked (unverified).
 

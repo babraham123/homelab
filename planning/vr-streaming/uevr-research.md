@@ -1,5 +1,14 @@
 # UEVR over Air Link: injection, runtime, profiles and Playnite hooks
 
+**Partly superseded, 2026-12-01.** The VR mode (then "UEVR mode", now VRStream) streams with
+Virtual Desktop and injects with Unreal Easy Injector; see
+[virtual-desktop-research.md](virtual-desktop-research.md).
+What still applies here: how UEVR injects and renders, the anti-cheat advice, the profile folder,
+and how Playnite runs game scripts. No longer used: the classic `UEVRInjector.exe --attach` wrapper
+(`uevr_inject.ps1`), the Oculus OpenXR runtime guard, the Link desktop view step, and Native Stereo
+as the first choice: UEVR games render in Mono, with Native Stereo as the fallback. The issue numbers
+below refer to the tickets as they were on 2026-10-12.
+
 Research for 05 and 06, 2026-10-12. Source read at UEVR `master` 4ee5c6b (= nightly 01143,
 2026-08-30), UEVR-Frontend `main` dd6d372 (2025-02-21) and Playnite `master` ecee014 (10.62).
 (unverified) marks claims with no primary source or not yet checked on the VM.

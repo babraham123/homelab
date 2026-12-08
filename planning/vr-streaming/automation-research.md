@@ -1,7 +1,16 @@
-# VR mode automation: scheduled tasks, Link, Sunshine, Playnite and OliveTin
+# Mode automation: scheduled tasks, Link, Sunshine, Playnite and OliveTin
 
 Research for 02 and 03, 2026-10-12. (community) marks claims with no primary source, (unverified) claims
 nobody has tested on the gaming VM, (est.) estimates. 01 confirms or corrects them.
+
+Updated 2026-12-01 for the renamed modes and the move to Virtual Desktop: the recommendations and
+the two shapes use the new triggers and start the Virtual Desktop Streamer where they started the
+Link client. The Streamer's folders and process names come from the VDXR source and its installer,
+and 01 confirms them; see [virtual-desktop-research.md](virtual-desktop-research.md). The
+[Meta Horizon Link](#meta-horizon-link) section still describes OVRService, which VRStream may
+run; its Link app rows no longer matter.
+
+Updated 2026-12-07 for one VR mode, VRStream, which also starts Playnite's fullscreen app.
 
 ## Recommendation
 
@@ -14,29 +23,28 @@ nobody has tested on the gaming VM, (est.) estimates. 01 confirms or corrects th
    the triggers. It shares the stop steps as a PowerShell function, orders them for certain, and
    can wait for the autologon session. If 02 keeps action arrays, see
    [Reusing action objects](#reusing-action-objects).
-3. **Stop by install path, not by process name.** The Link client is `OculusClient.exe` on older
-   installs and `Client.exe` on newer ones, under `Program Files\Oculus` or `Program Files\Meta
-   Horizon` (community). Kill whatever runs from `Support\oculus-client\`. Then stop OVRService,
-   then kill any `OVRServer_x64` or `OVRRedir` left over.
+3. **Stop by install path, not by process name.** Kill whatever runs from the Streamer's install
+   folder, which 01 records. Its `VirtualDesktop.Server.exe` runs from a second folder, beside
+   the service; 01 records whether it goes with the Streamer or has to be stopped too. Then stop
+   OVRService, then kill any `OVRServer_x64` or `OVRRedir` left over.
 4. **Re-apply `Set-Service OVRService -StartupType Manual` in `InstallAutomation.ps1`,** not just
    in the guide. Users report that a Link repair or some updates put it back to Automatic
    (community), and the `InstallAutomation` trigger can then fix it remotely.
-5. **Register `Homelab_VRClient` with `-ExecutionTimeLimit ([TimeSpan]::Zero)`.** Its action is the
-   Link client, so the task runs as long as the client does. The default limit is 72 hours, after
-   which Task Scheduler ends it. The default `IgnoreNew` policy already stops a second `StartVR`
-   from opening a second client.
+5. **Register `Homelab_VDStreamer` with `-ExecutionTimeLimit ([TimeSpan]::Zero)`.** Its action is
+   the Streamer, so the task runs as long as the Streamer does. The default limit is 72 hours,
+   after which Task Scheduler ends it. The default `IgnoreNew` policy already stops a second
+   `StartVRStream` from opening a second Streamer.
 6. **Stopping SunshineService is clean.** The service sends Sunshine a Ctrl-C. Sunshine then
-   closes its running app (WM_CLOSE, and a kill after `exit-timeout`, 5 s by default), so `StartVR`
-   also closes the flat-mode Playnite. Moonlight sees the stream drop.
+   closes its running app (WM_CLOSE, and a kill after `exit-timeout`, 5 s by default), so
+   `StartVRStream` also closes FlatStream's Playnite. Moonlight sees the stream drop.
 7. **03 is fine as written.** `inlineAction` takes every action key, so `acls`, `timeout`,
    `maxConcurrent` and `id` are all valid there. The template already has a Jinja loop for "All
    Commands", so a loop over the start buttons matches the template's style. The ids become
-   `main_start_gaming_tv` / `_vr`; nothing else refers to `main_start_gaming`.
+   `main_start_gaming_flatstream` / `_vrstream`; nothing else refers to `main_start_gaming`.
 
-Corrections for 06 (Playnite): `Playnite.DesktopApp.exe --startdesktop`, not plain
-`Playnite.DesktopApp.exe`. Otherwise the "start in fullscreen" setting relaunches it as the
-fullscreen app. `--shutdown` closes Playnite cleanly, but **only when run in admin's session**. Run
-from SYSTEM it finds no instance and exits, so `StopVR` needs a second interactive task for it
+For Playnite: VRStream and FlatDirect start `Playnite.FullscreenApp.exe`, the command Sunshine
+already runs. `--shutdown` closes Playnite cleanly, but **only when run in admin's session**. Run
+from SYSTEM it finds no instance and exits, so `Stop-Modes` needs an interactive task for it
 ([Playnite](#playnite)).
 
 ### Shape for 02
@@ -45,80 +53,121 @@ from SYSTEM it finds no instance and exits, so `StopVR` needs a second interacti
 
 ```PowerShell
 # The gaming VM's modes, one per scheduled task; see planning/vr-streaming/spec.md.
-param([Parameter(Mandatory)][ValidateSet('StartSunshine', 'StopSunshine', 'StartVR', 'StopVR')]
+param([Parameter(Mandatory)][ValidateSet('StartFlatStream', 'StartVRStream', 'StopModes')]
       [string]$Mode)
 
-function Stop-VR {
-    # The client's exe name and install root changed across Link versions; its folder didn't
-    Get-Process | Where-Object Path -like '*\Support\oculus-client\*' | Stop-Process -Force
-    Stop-Service -Name OVRService -ErrorAction SilentlyContinue
-    Stop-Process -Name OVRServer_x64, OVRRedir -Force -ErrorAction SilentlyContinue
+# The Streamer's process names aren't documented; its install folder is what 01 recorded
+function Get-Streamer {
+    Get-Process | Where-Object Path -like 'C:\Program Files\Virtual Desktop Streamer\*'
+}
+
+function Test-AdminSession {
+    [bool](Get-Process explorer -IncludeUserName -ErrorAction SilentlyContinue |
+        Where-Object UserName -like '*\admin')
 }
 
 # An interactive-token task fails unless admin is logged on; autologon can lag the boot
 function Wait-AdminSession {
     for ($i = 0; $i -lt 30; $i++) {
-        if (Get-Process explorer -IncludeUserName -ErrorAction SilentlyContinue |
-            Where-Object UserName -like '*\admin') { return }
+        if (Test-AdminSession) { return }
         Start-Sleep -Seconds 2
     }
     throw 'admin is not logged on'
 }
 
+# Runs one of admin's interactive tasks to its end
+function Invoke-AdminTask([string]$Name) {
+    Start-ScheduledTask -TaskName $Name
+    while ((Get-ScheduledTask -TaskName $Name).State -eq 'Running') { Start-Sleep -Milliseconds 500 }
+}
+
+# Stops every mode, whichever is running; each start calls it first
+function Stop-Modes {
+    Stop-Service -Name SunshineService
+    # Playnite only quits cleanly from its own session; with admin logged off none is running
+    if (Test-AdminSession) { Invoke-AdminTask Homelab_PlayniteStop }
+    Get-Streamer | Stop-Process -Force
+    Stop-Service -Name OVRService -ErrorAction SilentlyContinue
+    Stop-Process -Name OVRServer_x64, OVRRedir -Force -ErrorAction SilentlyContinue
+}
+
+# Stop-Modes and the mode tasks act in admin's session, so every start needs it up first
+if ($Mode -like 'Start*') { Wait-AdminSession }
+
 switch ($Mode) {
-    'StartSunshine' { Stop-VR; Start-Service -Name SunshineService }
-    'StopSunshine'  { Stop-Service -Name SunshineService }
-    'StartVR' {
-        Stop-Service -Name SunshineService
-        Start-Service -Name OVRService
-        Wait-AdminSession
-        Start-ScheduledTask -TaskName Homelab_VRClient
+    'StartFlatStream' { Stop-Modes; Start-Service -Name SunshineService }
+    'StartVRStream' {
+        Stop-Modes
+        Start-Service -Name OVRService  # only if 01 found Rift games need it
+        Start-ScheduledTask -TaskName Homelab_VDStreamer
+        Start-ScheduledTask -TaskName Homelab_PlayniteFullscreen
     }
-    'StopVR' { Stop-VR }
+    'StopModes' { Stop-Modes }
 }
 ```
 
 `InstallAutomation.ps1`:
 
 ```PowerShell
-foreach ($trigger in 'StartSunshine', 'StopSunshine', 'StartVR', 'StopVR') {
+foreach ($trigger in 'StartFlatStream', 'StartVRStream', 'StopModes') {
     $action = New-ScheduledTaskAction -Execute $powershell `
         -Argument "-NoProfile -ExecutionPolicy Bypass -File C:\Homelab\gaming-src\Modes.ps1 $trigger"
     Register-ScheduledTask -TaskName "Homelab_$trigger" -Action $action -Principal $principal -Force
 }
 
-# Starts the Link app in admin's console session; Homelab_StartVR runs it, the dispatcher can't
-$action = New-ScheduledTaskAction -Execute "C:\Program Files\Oculus\Support\oculus-client\OculusClient.exe"
+# The Sunshine-named tasks these replace
+Unregister-ScheduledTask -TaskName Homelab_StartSunshine, Homelab_StopSunshine -Confirm:$false `
+    -ErrorAction SilentlyContinue
+
+# Tasks in admin's console session; the mode tasks run them, the dispatcher can't
+$action = New-ScheduledTaskAction `
+    -Execute "C:\Program Files\Virtual Desktop Streamer\VirtualDesktop.Streamer.exe"
 $user = New-ScheduledTaskPrincipal -UserId admin -LogonType Interactive
 $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero)
-Register-ScheduledTask -TaskName Homelab_VRClient -Action $action -Principal $user -Settings $settings -Force
+Register-ScheduledTask -TaskName Homelab_VDStreamer -Action $action -Principal $user -Settings $settings -Force
+$playnite = 'C:\Users\admin\AppData\Local\Playnite'
+$action = New-ScheduledTaskAction -Execute "$playnite\Playnite.FullscreenApp.exe" `
+    -Argument '--hidesplashscreen'
+Register-ScheduledTask -TaskName Homelab_PlayniteFullscreen -Action $action -Principal $user -Settings $settings -Force
+$action = New-ScheduledTaskAction -Execute "$playnite\Playnite.DesktopApp.exe" -Argument '--shutdown'
+Register-ScheduledTask -TaskName Homelab_PlayniteStop -Action $action -Principal $user -Force
 
 # Re-applied on every run: a Link repair or update can put it back to Automatic
 Set-Service -Name OVRService -StartupType Manual
 ```
 
-The client path comes from 01's answer. Use `-RunLevel Highest` only if 01 finds the Link app needs
-admin; `Limited` (the default) gives admin's filtered token. Two different mode tasks can still
-overlap (`StartVR` then `StartSunshine` within seconds). `MultipleInstances` only covers one task,
-so the later task's `Stop-*` step decides the result.
+The Streamer's folder and exe above are what the research found; 01 confirms them on the VM. Use
+`-RunLevel Highest` only if 01 finds the Streamer needs admin; `Limited` (the default) gives admin's
+filtered token. Two different mode tasks can still overlap (`StartVRStream` then `StartFlatStream`
+within seconds). `MultipleInstances` only covers one task, so the later task's `Stop-Modes` call
+decides the result.
 
 ### Shape for 03
 
 ```jinja
-{%- for mode, trigger in [('TV', 'StartSunshine'), ('VR', 'StartVR')] %}
+{%- for mode in ['FlatStream', 'VRStream'] %}
           - inlineAction:
               title: Start Gaming ({{ mode }})
               icon: <iconify-icon icon="maki:gaming"></iconify-icon>
-              shell: ssh autoadmin@router start_pve2 && ssh autoadmin@pve2 start_gaming_vm && ssh autoadmin@gaming {{ trigger }}
+              shell: ssh autoadmin@router start_pve2 && ssh autoadmin@pve2 start_gaming_vm && ssh autoadmin@gaming Start{{ mode }}
               id: main_start_gaming_{{ mode | lower }}
               maxConcurrent: 1
               acls: [general]
               timeout: 120
 {%- endfor %}
+          - inlineAction:
+              title: Stop Gaming Modes
+              icon: <iconify-icon icon="maki:gaming"></iconify-icon>
+              shell: ssh autoadmin@gaming StopModes
+              id: main_stop_gaming_modes
+              maxConcurrent: 1
+              acls: [general]
+              timeout: 60
 ```
 
 Check the whitespace in the rendered output (`tools/render_src.sh`). The button finishes once the
-trigger file is dropped, not when Link is up, which is how the TV button already behaves. Optional:
+trigger file is dropped, not when the Streamer is up, which is how the Sunshine button already
+behaves. Optional:
 an `actionGroups: {gaming: {maxConcurrent: 1}}` with `groups: [gaming]` on the start and stop
 buttons would serialise them across buttons (3000.x; `latest-3k` is 3000.20.0). A press during a
 run then queues (`queueSize` defaults to 5) instead of overlapping.
@@ -208,9 +257,9 @@ From the Sunshine source (`tools/sunshinesvc.cpp`, `src/process.cpp`,
 - **Termination:** WM_CLOSE to every window of the app's process group, then a forced kill after
   `exit-timeout` ("If unset, the default is to wait up to 5 seconds"). `auto-detach` and `wait-all`
   both default to true.
-- Consequence for 06: if Playnite desktop is running (UEVR mode) and Moonlight then launches
-  `Playnite.FullscreenApp.exe`, the new process switches the running instance to fullscreen and
-  exits. Sunshine's `auto-detach` treats that as a launcher and keeps streaming. `StopVR` closing
+- Consequence for 02: if Playnite is still running (VRStream, FlatDirect) and Moonlight then
+  launches `Playnite.FullscreenApp.exe`, the new process hands off to the running instance and
+  exits. Sunshine's `auto-detach` treats that as a launcher and keeps streaming. `Stop-Modes` closing
   Playnite avoids the case.
 
 ## Playnite
@@ -229,11 +278,11 @@ From `source/Playnite/App/CmdLineOptions.cs` and `PlayniteApplication.cs`, and t
 - Playnite allows one instance. A second invocation finds the mutex `PlayniteInstaceMutex`, sends
   its command over a named pipe to the running instance, and exits.
 - Started as `Playnite.DesktopApp.exe` with the "start in fullscreen" setting on and no
-  `--startdesktop`, it relaunches as the fullscreen app. 06 should pass `--startdesktop`.
+  `--startdesktop`, it relaunches as the fullscreen app.
 - **`--shutdown` from SYSTEM does nothing.** The mutex name has no `Global\` prefix, so it lives
   in admin's session namespace. A session-0 process doesn't see it, takes the "no instance" path,
   and exits at once. Run `Playnite.DesktopApp.exe --shutdown` from a second interactive task
-  (e.g. `Homelab_VRClientStop`), started by `StopVR`. `Stop-Process` is the fallback; whether a
+  (`Homelab_PlayniteStop`), started by `Stop-Modes`. `Stop-Process` is the fallback; whether a
   hard kill can corrupt the LiteDB library is (unverified).
 - Closing the main window doesn't quit by default: `CloseToTray` and `EnableTray` default to
   true. So `CloseMainWindow()` isn't a clean stop either.
@@ -243,8 +292,8 @@ From `source/Playnite/App/CmdLineOptions.cs` and `PlayniteApplication.cs`, and t
 - `inlineAction` exists from 3000.7.0. In the source it is `*Action`, the same struct as a
   top-level action, so `id`, `acls`, `timeout`, `maxConcurrent`, `groups` and the rest all apply.
   The docs page shows only `title`, `shell` and `icon`.
-- `timeout`: the default is 3 s, and the action is killed when it runs out. The TV button's 120
-  stays right for VR, since the gaming hop returns as soon as the trigger file is dropped.
+- `timeout`: the default is 3 s, and the action is killed when it runs out. The Sunshine button's
+  120 stays right for the VR modes, since the gaming hop returns as soon as the trigger file is dropped.
 - `maxConcurrent: 1` blocks a second run of the same action. `actionGroups` (released in
   3000.20.0) share one limit across several actions.
 - `acls: [general]` matches the `accessControlLists` entry in the template; `admins` reach every

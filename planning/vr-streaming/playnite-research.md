@@ -1,6 +1,6 @@
 # Playnite: EA app games and emulators: research
 
-Research for the gaming VM's Playnite (flat mode over Sunshine, 06's UEVR mode, 07's direct mode),
+Research for the gaming VM's Playnite (FlatStream over Sunshine, VRStream, 07's FlatDirect),
 2026-10-16. Primary sources first. Community reports are marked (community); claims no source
 confirms are marked (unverified).
 
@@ -202,8 +202,12 @@ From [Emulation/Emulators](https://github.com/JosefNemec/Playnite/tree/master/so
   fullscreen; 10.61 added "Only focus if no game is running"
   ([commit](https://github.com/JosefNemec/Playnite/commit/e6745eb8)). Button rebinding is slated
   for Playnite 11 ([manual](https://api.playnite.link/docs/manual/gettingStarted/playniteFullscreenMode.html)).
-- **Guide over the Apple TV:** tvOS may keep the Guide button for itself (community, unverified:
-  [LaunchBox forum](https://forums.launchbox-app.com/topic/77276-tutorial-xbox-one-controller-apple-tv-moonlight-sunshine-big-box)).
+- **Guide over the Apple TV:** tvOS keeps the Guide button for itself, by two community reports:
+  it can't be mapped
+  ([LaunchBox forum](https://forums.launchbox-app.com/topic/77276-tutorial-xbox-one-controller-apple-tv-moonlight-sunshine-big-box)),
+  and it opens tvOS's Control Center instead of reaching the stream
+  ([Steam Link forum](https://steamcommunity.com/app/353380/discussions/7/3594464960494683004)).
+  Not tried on this Apple TV.
   Sunshine's `back_button_timeout` (e.g. `2000`) turns a long Back hold into Guide
   ([Sunshine config](https://github.com/LizardByte/Sunshine/blob/master/docs/configuration.md)).
 - **What the VM sees:** with `gamepad_driver=vigembus`, an Xbox 360 or DS4 pad. ViGEmBus is
