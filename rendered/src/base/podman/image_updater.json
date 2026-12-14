@@ -41,10 +41,10 @@
         },
         {
           "container": "esphome",
-          "image": "localhost/esphome/esphome:2026.11.2",
+          "image": "localhost/esphome/esphome:2026.11.3",
           "service": "esphome",
           "trivyignore": "/root/homelab-rendered/src/services/esphome/.trivyignore",
-          "upstream": "docker.io/esphome/esphome:2026.11.2"
+          "upstream": "docker.io/esphome/esphome:2026.11.3"
         },
         {
           "container": "home_assistant",
