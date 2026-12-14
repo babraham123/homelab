@@ -9,7 +9,7 @@ Wants=network-online.target
 After=network-online.target
 
 [Container]
-Image=localhost/esphome/esphome:2026.11.2
+Image=localhost/esphome/esphome:2026.11.3
 ContainerName=esphome
 AutoUpdate=local
 NoNewPrivileges=true
