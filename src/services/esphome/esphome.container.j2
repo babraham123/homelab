@@ -17,10 +17,10 @@ DropCapability=all
 # No ReadOnly: PlatformIO writes its core dir under /root at compile time
 
 # pve1 is a 4-core box that also runs pfSense: a compile pegs every core it's given for
-# minutes. The memory limit is an estimate for an ESP32 (ESP-IDF) compile plus headroom;
-# resize it from a measured peak.
+# minutes. An ESP32 (ESP-IDF) compile filled a 2g limit (thousands of reclaim events, no
+# OOM, 4 min); 3g leaves homesvcs (8 GB, ~5.7 GB available at its low) room.
 PodmanArgs=--cpus=2
-Memory=2g
+Memory=3g
 
 Network=net.network
 HostName=iot.{{ site.url }}

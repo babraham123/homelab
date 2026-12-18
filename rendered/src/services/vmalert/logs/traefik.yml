@@ -13,15 +13,17 @@ groups:
         # the real client. Requests from a router address mean pfSense SNATs tailnet traffic:
         # the PROXY header still names public clients (static.yml trusts the gateways), but
         # tailnet devices show up as `.1` to pfSense's VLAN rules, Traefik and the logs.
-        # Requests from the VPS for anything but its own pushes and checks mean a HAProxy
-        # backend lost send-proxy-v2: every public client then passes as the VPS, a home
-        # address, so it skips the WAF (traefik/dynamic/crowdsec.yml) and passes home-only
+        # Requests from the VPS for anything but its own pushes, checks and OIDC back-channel
+        # calls (a VPS service's sign-in: token, userinfo, jwks) mean a HAProxy backend lost
+        # send-proxy-v2: every public client then passes as the VPS, a home address, so it
+        # skips the WAF (traefik/dynamic/crowdsec.yml) and passes home-only
         # (traefik/dynamic/home_only.yml).
         expr: >-
           {service="traefik"} RequestMethod:*
           (ClientHost:in("192.168.1.1", "192.168.4.1", "192.168.2.1")
           or (ClientHost:="100.64.0.2"
-          -RequestHost:in("metrics.janedoe.com", "logs.janedoe.com", "alert.janedoe.com", "push.janedoe.com")))
+          -RequestHost:in("metrics.janedoe.com", "logs.janedoe.com", "alert.janedoe.com", "push.janedoe.com")
+          -(RequestHost:="auth.janedoe.com" RequestPath:in("/api/oidc/token", "/api/oidc/userinfo", "/jwks.json"))))
           | stats by (hostname, ClientHost) count() requests
           | rename hostname as host
         labels:
