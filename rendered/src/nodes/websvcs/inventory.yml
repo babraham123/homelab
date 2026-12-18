@@ -56,7 +56,7 @@ services:
     subdomain: archive
     uptime: linkding
     uptime_path: /health
-    upstream: docker.io/sissbruecker/linkding:latest-plus
+    build: linkding
   readeck:
     ip: 18
     subdomain: read

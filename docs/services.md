@@ -44,7 +44,7 @@ Container catalog, host services, observability and backups. Hostnames use the p
 | .8 | nginx | nginx | Static site + error pages | `www.janedoe.com`, apex |
 | .9 | homepage | homepage | Service dashboard | dash.janedoe.com |
 | .10 | isso | isso | Blog comments | comment.janedoe.com |
-| .17 | linkding | linkding:latest-plus | Bookmarks and page archive | archive.janedoe.com |
+| .17 | linkding | linkding:latest-plus, Debian-upgraded on websvcs | Bookmarks and page archive | archive.janedoe.com |
 | .18 | readeck | readeck | Read-it-later reader | read.janedoe.com |
 | .19 | copyparty | copyparty/ac | File server (behind Authelia) | files.janedoe.com |
 | .20 | fluentbit | fluent-bit | journald → VictoriaLogs forwarder | n/a |

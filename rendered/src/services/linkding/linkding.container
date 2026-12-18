@@ -12,8 +12,8 @@ RequiresMountsFor=/srv/media
 [Container]
 # -plus adds headless Chromium for server-side snapshots of bookmarks saved without
 # SingleFile (Pinkt, the iOS shortcut). It starts per snapshot job, with --no-sandbox,
-# so it needs no extra capabilities.
-Image=localhost/sissbruecker/linkding:latest-plus
+# so it needs no extra capabilities. Built on websvcs with Debian's updates (build.sh).
+Image=localhost/linkding:latest
 ContainerName=linkding
 AutoUpdate=local
 NoNewPrivileges=true

@@ -334,11 +334,12 @@
           "trivyignore": "/root/homelab-rendered/src/services/car_ingest/.trivyignore"
         },
         {
+          "build": "linkding",
+          "build_script": "/root/homelab-rendered/src/services/linkding/build.sh",
           "container": "linkding",
-          "image": "localhost/sissbruecker/linkding:latest-plus",
+          "image": "localhost/linkding:latest",
           "service": "linkding",
-          "trivyignore": "/root/homelab-rendered/src/services/linkding/.trivyignore",
-          "upstream": "docker.io/sissbruecker/linkding:latest-plus"
+          "trivyignore": "/root/homelab-rendered/src/services/linkding/.trivyignore"
         },
         {
           "container": "readeck",

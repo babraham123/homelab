@@ -85,6 +85,30 @@ github_build() {
   esac
 }
 
+# Usage: local_build NAME CONTAINERFILE versions | build TAG
+# A build.sh for an image built from CONTAINERFILE in the service's dir alone, such as a
+# patch layer on an upstream image. Its inputs are CONTAINERFILE, by hash, and the images
+# it builds from, by digest.
+local_build() {
+  local name=$1 file=$2 file_sha
+  case ${3:-} in
+    versions)
+      # Assigned before use, as in github_build
+      file_sha=$(sha256sum < "$file" | cut -d' ' -f1)
+      echo "$(basename "$file")@sha256:${file_sha}"
+      image_versions < "$file"
+      ;;
+    build)
+      # --pull=always, so the base images are the ones `versions` reported
+      podman build --pull=always -f "$file" \
+        -t "localhost/${name}:${4:?usage: build.sh build TAG}" "$(dirname "$file")"
+      ;;
+    *)
+      die "usage: build.sh versions | build TAG"
+      ;;
+  esac
+}
+
 # Usage: github_release_build NAME OWNER/REPO ASSET CONTAINERFILE versions | build TAG
 # A build.sh for an image of a GitHub repo's latest release: CONTAINERFILE, in the service's
 # dir, builds from a context holding only the release's ASSET. Its inputs are the release,
