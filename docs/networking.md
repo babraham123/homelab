@@ -108,8 +108,10 @@ Unbound on pfSense serves split-horizon DNS for the site domain:
 - Tailnet clients never ask unbound: Headscale overrides their DNS with public resolvers, so the
   same names (hosts, VMs, each node's service subdomains, the apex) are pushed as MagicDNS extra
   records from `src/services/headscale/extra_records.json.j2`, pointing at the LAN addresses the
-  subnet routes reach. `vpn`/`vpnsvcs` stay public, and a wildcard isn't possible, so a new
-  websvcs subdomain needs its inventory entry to resolve from the tailnet.
+  subnet routes reach. The apex record makes the client's resolver answer for the whole site
+  domain, so a name with no record is NXDOMAIN on the tailnet: `vpn`/`vpnsvcs` are listed with the
+  VPS's public address, and a new websvcs subdomain needs its inventory entry (a wildcard isn't
+  possible).
 - Internal-only names exist for `pgdb.` (Postgres), `mqtt.` (Mosquitto) and `crowdsec.` (the
   CrowdSec LAPI); these resolve nowhere on the public internet.
 - `vpn.janedoe.com` and `vpnsvcs.janedoe.com` are `transparent`: they resolve via public DNS to the

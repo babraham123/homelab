@@ -34,6 +34,8 @@
   {"name": "uptime.janedoe.com", "type": "A", "value": "192.168.4.20"},
   {"name": "vault.janedoe.com", "type": "A", "value": "192.168.4.20"},
   {"name": "vmalert.janedoe.com", "type": "A", "value": "192.168.4.20"},
+  {"name": "vpn.janedoe.com", "type": "A", "value": "12.34.56.78"},
+  {"name": "vpnsvcs.janedoe.com", "type": "A", "value": "12.34.56.78"},
   {"name": "webproxy.janedoe.com", "type": "A", "value": "192.168.2.20"},
   {"name": "websvcs.janedoe.com", "type": "A", "value": "192.168.2.20"},
   {"name": "www.janedoe.com", "type": "A", "value": "192.168.2.20"},

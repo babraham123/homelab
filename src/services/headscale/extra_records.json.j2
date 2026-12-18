@@ -1,6 +1,8 @@
 {#- The tailnet's view of the site domain: Headscale pushes 1.1.1.1 to every node, where
     these names resolve to the VPS. These are unbound's redirects (src/services/dns/unbound.conf.j2)
-    minus the public ones (vpn, vpnsvcs) and the MX, which MagicDNS can't carry. Sorted by name:
+    minus the MX, which MagicDNS can't carry. vpn and vpnsvcs are listed with the VPS's public
+    address: the apex record makes the client's resolver answer for the whole site domain, so a
+    name left out is NXDOMAIN there and never reaches the public resolvers. Sorted by name:
     Headscale reloads the file on a checksum change. -#}
 {%- set records = {
   site.url: websvcs.ip,
@@ -8,6 +10,7 @@
   'router.' ~ site.url: router.ip, 'secsvcs.' ~ site.url: secsvcs.ip,
   'websvcs.' ~ site.url: websvcs.ip, 'gaming.' ~ site.url: gaming.ip,
   'devtop.' ~ site.url: devtop.ip, 'homesvcs.' ~ site.url: homesvcs.ip,
+  'vpn.' ~ site.url: vpnsvcs.ip, 'vpnsvcs.' ~ site.url: vpnsvcs.ip,
   'pgdb.' ~ site.url: secsvcs.ip, 'crowdsec.' ~ site.url: secsvcs.ip, 'mqtt.' ~ site.url: homesvcs.ip,
 } -%}
 {%- for node, ip in {'secsvcs': secsvcs.ip, 'homesvcs': homesvcs.ip, 'websvcs': websvcs.ip}.items() -%}
