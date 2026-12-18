@@ -327,8 +327,9 @@ flowchart LR
      the upload, so this run's snapshots count, and while PBS is up
   5. `acme_transfer.sh`: Traefik's renewed certs onto pve1, pve2, PBS and pfSense, while pve2 is up
   6. pve2 off again if it was off
-  - Each step runs under a 2 h limit, so a hung step fails alone and the run moves on, and writes
-    its `homelab_backup_last_success_timestamp_seconds{step}` metric as it succeeds; `BackupStale`
+  - `backup_orchestrator.py` runs the steps, which are in `backup_steps.sh`, each under a 1 h
+    limit, so a hung step fails alone and the run moves on. Each step writes its
+    `homelab_backup_last_success_timestamp_seconds{step}` metric as it succeeds; `BackupStale`
     fires after 15 days (`src/services/vmalert/configs/backups.yml`). An ntfy summary goes out
     however the run ends, a timeout or signal included
 - **Retention**, PBS prune jobs per namespace, set in `src/nodes/pve2/prune.sh`:

@@ -37,7 +37,7 @@ case $1 in
     echo "backup_orchestrator started; the ntfy alert topic gets the summary"
     ;;
   skip_next_backup)
-    "${rendered}/nodes/pve1/backup_orchestrator.sh" --skip-next
+    "${rendered}/nodes/pve1/backup_orchestrator.py" --skip-next
     ;;
   *)
     die "unknown command: $1"

@@ -9,7 +9,6 @@
 
 import json
 import os
-import subprocess
 import sys
 import time
 import urllib.request
@@ -18,7 +17,9 @@ from pathlib import Path
 
 rendered = Path("/root/homelab-rendered/src")
 sys.path.insert(0, str(rendered / "base"))
+sys.path.insert(0, str(rendered / "nodes" / "pve1"))
 import ntfy  # noqa: E402
+import secrets_lib  # noqa: E402
 
 DOMAIN = "janedoe.com"
 # Every host with a certificate: the inventory subdomains, the apex (redirects to www), wifi
@@ -97,14 +98,6 @@ def rows():
     cursor = page["next_cursor"]
 
 
-def alert_token():
-  # The alert token is a secsvcs secret; pve1 holds every host's secrets file.
-  secrets = subprocess.run(["age", "-d", "-i", "/root/secrets/age.txt", "/root/secrets/secsvcs.yaml.age"],
-                           check=True, stdout=subprocess.PIPE).stdout
-  return subprocess.run(["yq", ".ntfy_alert_token"], input=secrets, check=True,
-                        stdout=subprocess.PIPE).stdout.decode().strip()
-
-
 now = datetime.now(timezone.utc)
 findings = {}
 for row in rows():
@@ -128,7 +121,7 @@ new = [cert for cert in lines if cert not in alerted]
 if not new:
   log("all already pushed")
   sys.exit(0)
-if not ntfy.notify(NTFY_URL, alert_token(), 4, f"Unexpected certificates for {DOMAIN}",
+if not ntfy.notify(NTFY_URL, secrets_lib.alert_token(), 4, f"Unexpected certificates for {DOMAIN}",
                    "\n".join(lines[cert] for cert in new), "warning"):
   sys.exit("ntfy post failed")
 # Expired certificates drop out of the results, so only current findings are kept.

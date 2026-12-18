@@ -12,10 +12,10 @@ Type=oneshot
 
 Environment=TZ=America/Los_Angeles
 
-ExecStart=/root/homelab-rendered/src/nodes/pve1/backup_orchestrator.sh
+ExecStart=/root/homelab-rendered/src/nodes/pve1/backup_orchestrator.py
 
 # A backstop: the script bounds each step itself, and a full run is well under this.
 TimeoutStartSec=6h
-# After a timeout's SIGTERM, room for the script's exit trap: the ntfy summary and the
-# unmute, each bounded under this.
+# After a timeout's SIGTERM, room for the script's cleanup: the ntfy summary (retries
+# for up to 2 min) and the unmute (up to 3 min).
 TimeoutStopSec=8m

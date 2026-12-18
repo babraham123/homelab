@@ -1,5 +1,5 @@
 # Backup and media-array parity alerts, from the textfile metrics written by pve1's
-# backup_orchestrator.sh and websvcs' snapraid_run.sh, one series per `step`; disk health is
+# backup_orchestrator.py and websvcs' snapraid_run.sh, one series per `step`; disk health is
 # in hardware.yml.
 # The backup run is weekly, so fifteen days of silence is two missed runs: one skipped
 # week (pve1's skip_next_backup) stays quiet.
