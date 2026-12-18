@@ -8,3 +8,8 @@ CVE-2026-45804 exp:2027-01-31
 CVE-2026-4372 exp:2027-01-31
 CVE-2026-5241 exp:2027-01-31
 CVE-2026-9856 exp:2027-01-31
+# glibc's OUTPUT_CHARSET privilege escalation needs a setuid program run by a local user;
+# the container runs with NoNewPrivileges and no shell users.
+CVE-2026-136270 exp:2027-01-31
+# libdbus: no D-Bus socket is mounted into the container, so the library never talks to a bus.
+CVE-2026-143951 exp:2027-01-31
