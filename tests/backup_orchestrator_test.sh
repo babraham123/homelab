@@ -9,8 +9,8 @@
 source tests/lib.sh
 
 # Renders the orchestrator for nodes homesvcs and secsvcs, with a backup_steps.sh beside it
-# that logs each call to $tmp/calls and then, per step named in FAIL or HANG, exits 1 or
-# sleeps (in a child process, as ssh would be).
+# that logs each call to $tmp/calls and then, per step named in TERM_AT, FAIL or HANG,
+# sends the orchestrator SIGTERM, exits 1, or sleeps (in a child process, as ssh would be).
 setup() {
   cat > "${tmp}/vars.yml" <<EOF
 site: {url: example.com}
@@ -20,6 +20,7 @@ EOF
   cat > "${tmp}/backup_steps.sh" <<'EOF'
 #!/bin/bash
 echo "$1" >> "$(dirname "$0")/calls"
+[[ " ${TERM_AT:-} " == *" $1 "* ]] && kill -TERM "$PPID"
 [[ " ${FAIL:-} " == *" $1 "* ]] && exit 1
 if [[ " ${HANG:-} " == *" $1 "* ]]; then
   sleep 30 &
@@ -122,13 +123,8 @@ EOF
 
 test_signal_mid_step_posts_interrupted_and_unmutes() {
   setup
-  # SIGTERM, as systemd sends at TimeoutStartSec, half a second into upload's hang
-  out=$(HANG=upload PVE2_ON=1 orchestrate <<'EOF'
-import signal, threading
-w.STEP_TIMEOUT = 30
-threading.Timer(0.5, lambda: os.kill(os.getpid(), signal.SIGTERM)).start()
-EOF
-)
+  # SIGTERM, as systemd sends at TimeoutStartSec, once upload has started and hangs
+  out=$(TERM_AT=upload HANG=upload PVE2_ON=1 orchestrate <<< 'w.STEP_TIMEOUT = 30')
   assert_eq "$out" <<EOF
 143
 Backups interrupted | stopped during upload (exit 143); failed: none; ok: router_local wake_pve2 backup_homesvcs backup_secsvcs backup_pve1 backup_pve2 (M min) | 4
