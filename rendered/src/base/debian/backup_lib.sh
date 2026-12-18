@@ -98,6 +98,8 @@ stage_send() {
   (cd "$stage" && find files dumps -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum > SHA256SUMS)
   echo "Sending $(du -sh "$stage" | cut -f1) from ${stage}"
   tar -C "$stage" -c SHA256SUMS files dumps >&3
+  # Closed so nothing started later (vzdump, a VM) inherits the receiver's stream
+  exec 3>&-
   rm -rf "$stage"
 }
 

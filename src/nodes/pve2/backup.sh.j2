@@ -13,6 +13,16 @@ source "${rendered}/base/debian/backup_lib.sh"
 
 vm_running() { qm status "$1" | grep -qw running; }
 backup_vm() { vzdump_to pbs2 --vmid "$1"; }
+# The VM's QEMU outlives this script and inherits qm's descriptors: left on stderr, the
+# ssh channel to pve1, it keeps pve1's ssh from seeing EOF until the step's time limit.
+start_vm() {
+  local out rc=0
+  out=$(mktemp)
+  qm start "$1" </dev/null >"$out" 2>&1 || rc=$?
+  cat "$out"
+  rm -f "$out"
+  return "$rc"
+}
 
 stage_init
 # All of /etc, so no host config is missed. It includes /etc/pve (pmxcfs: storage,
@@ -46,5 +56,5 @@ for vm in "$devtop" "$gaming"; do
   [[ $vm == "$was_running" ]] || backup_vm "$vm"
 done
 if [[ -n $was_running ]]; then
-  qm start "$was_running"
+  start_vm "$was_running"
 fi
