@@ -33,4 +33,14 @@ apt -y install podman podman-netavark podman-aardvark-dns podman-compose libgpgm
 # upgrade's postinst restarts it, whose ExecStop stops and removes every container. Masking
 # leaves a running instance alone; `disable --now` would run that ExecStop.
 systemctl mask podman-restart.service
+# Debian's apparmor package ships "unconfined" profiles for crun and chromium that only grant
+# user namespaces, which this kernel doesn't restrict. They attach by path, so every container
+# process gets a stacked label (containers-default//&crun, chromium//&containers-default) and
+# Podman's profile, which allows signals to its own plain label only, refuses kill() between
+# processes of one container. Containers pick up the plain label at their next start.
+for profile in crun chromium; do
+  [[ -f /etc/apparmor.d/$profile ]] || continue
+  ln -sf "/etc/apparmor.d/$profile" "/etc/apparmor.d/disable/$profile"
+  apparmor_parser -R "/etc/apparmor.d/$profile" 2> /dev/null || true
+done
 podman --version

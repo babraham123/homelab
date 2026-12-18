@@ -85,3 +85,11 @@ Seen on websvcs only. The other Podman nodes are unchecked.
 - 2026-11-17 agent: until this is fixed, `systemctl restart linkding` clears the stuck browser,
   and the next server-side snapshot sticks again. SingleFile uploads from the browser don't use
   this path and work.
+- 2026-12-18 agent: applied the first candidate. The host's `crun` and `chromium` profiles come
+  from Debian's `apparmor` package, are flagged `unconfined` and hold one rule, `userns`; the
+  kernel has no `apparmor_restrict_unprivileged_userns`, so nothing needs them. Both are disabled
+  and unloaded on websvcs, secsvcs and homesvcs, and `install_podman.sh` does the same on a new
+  node. linkding was restarted, its processes carry the plain `containers-default` label, and a
+  new bookmark got its snapshot. Still to check before resolving: no `single-file` or Chromium
+  left after a snapshot, and an hour without signal denials on each node once the other
+  containers have restarted (they keep the stacked label until then).
