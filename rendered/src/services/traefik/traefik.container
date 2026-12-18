@@ -7,7 +7,7 @@
 Description="Homelab: Traefik reverse proxy, main traffic entrypoint"
 StartLimitIntervalSec=30
 StartLimitBurst=10
-Wants=network.target
+Wants=network-online.target
 After=network-online.target
 
 [Container]

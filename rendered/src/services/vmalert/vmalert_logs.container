@@ -10,7 +10,7 @@ StartLimitIntervalSec=30
 StartLimitBurst=10
 Requires=victorialogs.service
 Requires=alertmanager.service
-Wants=network.target
+Wants=network-online.target
 After=network-online.target victorialogs.service victoriametrics.service alertmanager.service
 
 [Container]

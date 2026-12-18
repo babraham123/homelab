@@ -10,7 +10,7 @@ Description="Homelab: CrowdSec engine and Local API, bans IPs from the services'
 StartLimitIntervalSec=30
 StartLimitBurst=10
 Requires=victorialogs.service
-Wants=network.target
+Wants=network-online.target
 After=network-online.target victorialogs.service
 
 [Container]

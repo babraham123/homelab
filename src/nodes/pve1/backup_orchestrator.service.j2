@@ -3,7 +3,9 @@
 [Unit]
 Description="Homelab: Backs up the router locally, wakes pve2 and backs up every node to PBS"
 Wants=network-online.target
-After=network-online.target
+# The run reaches the router and the VMs, which pve-guests.service starts at boot; the
+# timer is Persistent, so a missed run starts right after boot.
+After=network-online.target pve-guests.service
 
 [Service]
 Type=oneshot
@@ -12,5 +14,8 @@ Environment=TZ={{ personal.timezone }}
 
 ExecStart=/root/homelab-rendered/src/nodes/pve1/backup_orchestrator.sh
 
-# Bounds a hung ssh or vzdump; a full run is well under this.
+# A backstop: the script bounds each step itself, and a full run is well under this.
 TimeoutStartSec=6h
+# After a timeout's SIGTERM, room for the script's exit trap: the ntfy summary and the
+# unmute, each bounded under this.
+TimeoutStopSec=8m

@@ -5,7 +5,7 @@
 Description="Homelab: web UI for running configured bash commands"
 StartLimitIntervalSec=30
 StartLimitBurst=10
-Wants=network.target
+Wants=network-online.target
 After=network-online.target
 
 [Container]

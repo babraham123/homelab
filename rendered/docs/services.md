@@ -326,9 +326,11 @@ flowchart LR
   4. `prune.sh` on pve2 (dispatcher `prune`): the PBS prune jobs, then garbage collection. After
      the upload, so this run's snapshots count, and while PBS is up
   5. `acme_transfer.sh`: Traefik's renewed certs onto pve1, pve2, PBS and pfSense, while pve2 is up
-  6. A `homelab_backup_last_success_timestamp_seconds{step}` metric per step, `BackupStale` after 15
-     days (`src/services/vmalert/configs/backups.yml`), an ntfy summary, and pve2 off again if it
-     was off
+  6. pve2 off again if it was off
+  - Each step runs under a 2 h limit, so a hung step fails alone and the run moves on, and writes
+    its `homelab_backup_last_success_timestamp_seconds{step}` metric as it succeeds; `BackupStale`
+    fires after 15 days (`src/services/vmalert/configs/backups.yml`). An ntfy summary goes out
+    however the run ends, a timeout or signal included
 - **Retention**, PBS prune jobs per namespace, set in `src/nodes/pve2/prune.sh`:
   - images (`pve1`, `pve2`, including `host/vpnsvcs`, and the router's copy on pve1's `local`):
     last 1, weekly 2, monthly 2 (`image_retention` in `src/base/debian/backup_lib.sh`)

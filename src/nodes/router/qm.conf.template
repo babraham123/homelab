@@ -18,5 +18,5 @@ scsi0: local-lvm:vm-VMID-disk-0,discard=on,iothread=1,size=96G,ssd=1
 scsihw: virtio-scsi-single
 serial0: socket
 sockets: 1
-startup: order=1
+startup: order=1,up=120
 usb0: host=USB_PORT

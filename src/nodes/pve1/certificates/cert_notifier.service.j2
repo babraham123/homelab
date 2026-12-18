@@ -4,8 +4,10 @@
 Description="Homelab: Sends notifications about certificate renewal"
 StartLimitIntervalSec=30
 StartLimitBurst=10
-Wants=network.target
-After=network-online.target
+Wants=network-online.target
+# DNS and the uplink come from the router VM on this host; pve-guests.service finishes
+# once the onboot VMs are started and their startup delays have passed.
+After=network-online.target pve-guests.service
 
 [Service]
 Type=simple

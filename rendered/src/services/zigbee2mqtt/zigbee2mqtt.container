@@ -6,7 +6,7 @@ Description="Homelab: Zigbee 2 MQTT bridge"
 StartLimitIntervalSec=30
 StartLimitBurst=10
 Requires=mosquitto.service
-Wants=network.target
+Wants=network-online.target
 After=network-online.target mosquitto.service
 
 [Container]

@@ -10,7 +10,7 @@ StartLimitBurst=10
 # Startup fails closed unless ntfy confirms the admin token, and the directory sync reads LLDAP.
 # The token check reaches ntfy through Traefik.
 Requires=ntfy.service lldap.service
-Wants=network.target traefik.service
+Wants=network-online.target traefik.service
 After=network-online.target ntfy.service lldap.service traefik.service
 
 [Container]

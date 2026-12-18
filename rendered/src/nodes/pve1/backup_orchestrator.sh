@@ -4,8 +4,9 @@
 # /root/backups/<node>/ (backup_lib's stage_collect; src/nodes/pve1/collect_stage.sh
 # does one node outside the weekly run), sends /root/backups to PBS as host backups,
 # has pve2 prune and garbage-collect PBS, installs the renewed ACME certs on the hosts
-# (acme_transfer.sh), records per-step success metrics, then powers pve2 back off if it
-# was off to begin with. Posts a one-line ntfy summary at the end.
+# (acme_transfer.sh), then powers pve2 back off if it was off to begin with. Each step
+# runs under a time limit and records its success metric as it finishes; a one-line ntfy
+# summary goes out however the run ends.
 # --skip-next makes the next timer-started run do nothing but clear the skip; a run
 # started by hand (pve1's backup_now) still runs.
 # Usage:
@@ -106,23 +107,42 @@ is_down() { ! is_reachable "$1"; }
 # Usage: secret NAME; one of pve1's own secrets
 secret() { secret_get pve1 "$1"; }
 
+# run()'s re-entry: one step in a process of its own, which timeout can bound and kill
+# with its children. errexit is on from lib.sh.
+if [[ ${1:-} == --step ]]; then
+  "step_$2"
+  exit
+fi
+
+# A hung step costs its limit and the run goes on to the next. Generous, since a whole
+# run takes well under an hour; the unit's TimeoutStartSec bounds the run.
+step_timeout=2h
+
 ok=()
 failed=()
+current=
+metrics_failed=0
 declare -A done_at=()
 
-# Runs step_$1 and records the outcome. The subshell re-enables errexit: bash ignores
-# `set -e` inside anything called from an if/&&/|| condition.
+# Runs step_$1 under step_timeout, records the outcome and writes the metrics, so a run
+# killed later keeps the steps already done.
 run() {
   echo "==> $1"
-  set +e
-  ( set -e; "step_$1" )
-  local rc=$?
-  set -e
+  current=$1
+  local rc=0
+  timeout --kill-after=1m "$step_timeout" "${BASH_SOURCE[0]}" --step "$1" || rc=$?
+  current=
   if (( rc == 0 )); then
     ok+=("$1")
     done_at[$1]=$(date +%s)
+    write_metrics || metrics_failed=1
+    return
+  fi
+  failed+=("$1")
+  # 137: still running at the limit, so --kill-after's SIGKILL ended it.
+  if (( rc == 124 || rc == 137 )); then
+    log "error: step $1 timed out after ${step_timeout}" >&2
   else
-    failed+=("$1")
     log "error: step $1 failed (exit $rc)" >&2
   fi
 }
@@ -160,7 +180,7 @@ notify() {
   local token
   # The alert token is a secsvcs secret; pve1 holds every host's secrets file.
   token=$(secret_get secsvcs ntfy_alert_token)
-  curl -fsS -o /dev/null \
+  curl -fsS -o /dev/null --max-time 60 \
     -H "Authorization: Bearer $token" \
     -H "X-Title: $1" \
     -H "X-Priority: $3" \
@@ -194,11 +214,44 @@ echo "pve2 initially $( (( pve2_was_on )) && echo on || echo off )"
 
 # Waking and sleeping pve2 trips the alerts on its VMs (the rules only skip websvcs while
 # pve2 is absent, not while it boots or shuts down), so they are silenced for the run.
-# A failed mute is not a failed backup, and the unmute runs however the script ends:
-# a failed step, errexit, or a signal; the 3 h expiry only covers a killed host.
-unmute_backup_run() { "${ssh[@]}" autoadmin@secsvcs unmute_backup_run || warn "unmute_backup_run failed"; }
-"${ssh[@]}" autoadmin@secsvcs mute_backup_run || warn "mute_backup_run failed"
-trap unmute_backup_run EXIT
+# A failed mute is not a failed backup; the 3 h expiry only covers a killed host.
+unmute_backup_run() {
+  timeout 5m "${ssh[@]}" autoadmin@secsvcs unmute_backup_run || warn "unmute_backup_run failed"
+}
+
+# The summary and the unmute run however the script ends: done, a failed step, errexit,
+# or a signal. The signal traps turn a signal into an exit, so the EXIT trap runs; systemd
+# sends SIGTERM when TimeoutStartSec runs out, and the unit's TimeoutStopSec leaves room
+# for this. The summary goes first, as it matters more.
+finish() {
+  local rc=$? minutes title priority=4 body
+  # A failing command here mustn't skip the unmute.
+  set +e
+  minutes=$(( ($(date +%s) - started) / 60 ))
+  (( metrics_failed )) && failed+=(write_metrics)
+  body="failed: ${failed[*]:-none}; ok: ${ok[*]:-none} (${minutes} min)"
+  if [[ -n $current ]]; then
+    title="Backups interrupted"
+    body="stopped during ${current} (exit ${rc}); ${body}"
+  elif (( rc != 0 )) || [[ -n ${failed[*]} ]]; then
+    title="Backups failed"
+    (( rc != 0 )) && body="exit ${rc}; ${body}"
+  else
+    title="Backups OK"
+    body="${ok[*]} (${minutes} min)"
+    priority=2
+  fi
+  notify "$title" "$body" "$priority"
+  unmute_backup_run
+  (( rc != 0 )) || [[ -z ${failed[*]} ]] || rc=1
+  exit "$rc"
+}
+trap finish EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+timeout 5m "${ssh[@]}" autoadmin@secsvcs mute_backup_run || warn "mute_backup_run failed"
 for step in "${LOCAL_STEPS[@]}"; do
   run "$step"
 done
@@ -208,15 +261,6 @@ if [[ ${done_at[wake_pve2]+set} ]]; then
     run "$step"
   done
 fi
-write_metrics || failed+=(write_metrics)
 if (( ! pve2_was_on )); then
   run sleep_pve2
 fi
-
-minutes=$(( ($(date +%s) - started) / 60 ))
-if [[ -z "${failed[*]}" ]]; then
-  notify "Backups OK" "${ok[*]} (${minutes} min)" 2
-  exit 0
-fi
-notify "Backups failed" "failed: ${failed[*]}; ok: ${ok[*]:-none} (${minutes} min)" 4
-exit 1

@@ -75,7 +75,8 @@ systemctl start lightdm
   [src](https://www.virtualizationhowto.com/2022/08/pfsense-proxmox-install-process-and-configuration/)
 - Create VM
   - 96GB disk, 2 cores, 12GB memory, no network
-  - startup order 1, ssd emulation, discard=1, cache=none
+  - startup order 1 with a 120 s startup delay (`up=120`), so the VMs after it boot once DHCP
+    and DNS answer; ssd emulation, discard=1, cache=none
 - Enable IOMMU / NIC passthrough,
   [src](https://www.servethehome.com/how-to-pass-through-pcie-nics-with-proxmox-ve-on-intel-and-amd/)
   - BIOS >> Advanced >> CPU Configuration >> VMX >> Enabled

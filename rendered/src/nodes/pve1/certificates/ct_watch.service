@@ -3,7 +3,9 @@
 [Unit]
 Description="Homelab: Alerts on certificates for the domain that this homelab didn't request"
 Wants=network-online.target
-After=network-online.target
+# DNS and the uplink come from the router VM on this host; pve-guests.service finishes
+# once the onboot VMs are started and their startup delays have passed.
+After=network-online.target pve-guests.service
 
 [Service]
 Type=oneshot

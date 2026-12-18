@@ -8,7 +8,7 @@ StartLimitIntervalSec=30
 StartLimitBurst=10
 Requires=mosquitto.service
 Requires=zigbee2mqtt.service
-Wants=network.target
+Wants=network-online.target
 After=network-online.target mosquitto.service zigbee2mqtt.service
 
 [Container]
