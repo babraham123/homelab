@@ -1,0 +1,22 @@
+# BusyBox: wget's FTP resume (CVE-2026-124747), busybox-extras' OpenRC httpd (CVE-2026-140044)
+# and an ash parser overflow on crafted input (CVE-2026-38754). Nothing here fetches over FTP,
+# runs OpenRC or feeds untrusted input to sh: the image's shell runs only its entrypoint.
+CVE-2026-124747 exp:2027-01-31
+CVE-2026-140044 exp:2027-01-31
+CVE-2026-38754 exp:2027-01-31
+# OpenSSL QUIC stream and connection-ID queues: nothing in the image speaks QUIC through
+# OpenSSL.
+CVE-2026-107494 exp:2027-01-31
+CVE-2026-124709 exp:2027-01-31
+# Node.js: HTTP/2 respondWithFD, TLS client-certificate auth, IPv6 hostname checks and encrypted
+# PEM public keys. The frontend serves HTTP/1 without client certs, and the MQTT client reaches
+# Mosquitto by hostname with no PEM keys from outside.
+CVE-2026-143941 exp:2027-01-31
+CVE-2026-143942 exp:2027-01-31
+CVE-2026-143943 exp:2027-01-31
+CVE-2026-143948 exp:2027-01-31
+# Alpine's sqlite-libs: zigbee2mqtt keeps its state in YAML and JSON and never loads SQLite.
+CVE-2026-119373 exp:2027-01-31
+CVE-2026-119374 exp:2027-01-31
+CVE-2026-119379 exp:2027-01-31
+CVE-2026-119586 exp:2027-01-31

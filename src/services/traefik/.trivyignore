@@ -1,0 +1,2 @@
+# BusyBox wget's FTP resume: nothing here fetches over FTP.
+CVE-2026-124747 exp:2027-01-31

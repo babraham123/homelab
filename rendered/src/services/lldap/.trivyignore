@@ -1,0 +1,10 @@
+# BusyBox: wget's FTP resume (CVE-2026-124747), busybox-extras' OpenRC httpd (CVE-2026-140044)
+# and an ash parser overflow on crafted input (CVE-2026-38754). Nothing here fetches over FTP,
+# runs OpenRC or feeds untrusted input to sh: the image's shell runs only its entrypoint.
+CVE-2026-124747 exp:2027-01-31
+CVE-2026-140044 exp:2027-01-31
+CVE-2026-38754 exp:2027-01-31
+# OpenSSL QUIC stream and connection-ID queues: nothing in the image speaks QUIC through
+# OpenSSL.
+CVE-2026-107494 exp:2027-01-31
+CVE-2026-124709 exp:2027-01-31

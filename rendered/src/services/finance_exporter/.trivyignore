@@ -1,0 +1,10 @@
+# OpenSSL's QUIC server queues (RETIRE_CONNECTION_ID, rejected streams): the exporter is an
+# HTTPS client and runs no QUIC server.
+CVE-2026-107494 exp:2027-01-31
+CVE-2026-124709 exp:2027-01-31
+# glibc's OUTPUT_CHARSET privilege escalation needs a setuid program run by a local user.
+CVE-2026-136270 exp:2027-01-31
+# zstd's buffer disclosure on crafted compressed input: the exporter decompresses no zstd.
+CVE-2026-124851 exp:2027-01-31
+# shadow-utils' --prefix confusion: no account tools run in the container.
+CVE-2026-150246 exp:2027-01-31

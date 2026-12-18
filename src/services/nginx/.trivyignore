@@ -1,0 +1,8 @@
+# glibc's OUTPUT_CHARSET privilege escalation needs a setuid program run by a local user;
+# the container runs with NoNewPrivileges and no shell users.
+CVE-2026-136270 exp:2027-01-31
+# zstd's buffer disclosure on crafted compressed input: nginx stable has no zstd module, so it
+# never decompresses zstd.
+CVE-2026-124851 exp:2027-01-31
+# shadow-utils' --prefix confusion: no account tools (useradd, passwd) run in the container.
+CVE-2026-150246 exp:2027-01-31

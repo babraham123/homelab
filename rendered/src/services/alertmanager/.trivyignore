@@ -1,0 +1,10 @@
+# Go net/http, mime/multipart and encoding/json resource exhaustion, and x/net's HTML parser.
+# Denial of service only, and only from a home address (alertmanager-api) or past Authelia
+# (the UI); the HTTPS-proxy pooling bug needs a proxy, and nothing parses untrusted HTML.
+CVE-2026-78661 exp:2027-01-31
+CVE-2026-97044 exp:2027-01-31
+CVE-2026-97047 exp:2027-01-31
+CVE-2026-97048 exp:2027-01-31
+CVE-2026-97049 exp:2027-01-31
+CVE-2026-97050 exp:2027-01-31
+CVE-2026-97053 exp:2027-01-31

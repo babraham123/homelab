@@ -1,0 +1,5 @@
+# sqlite's .recover command injection is in the sqlite3 CLI, which nothing runs; Python's
+# sqlite3 module doesn't have .recover.
+CVE-2026-119586 exp:2027-01-31
+# BusyBox wget's FTP resume: nothing here fetches over FTP.
+CVE-2026-124747 exp:2027-01-31

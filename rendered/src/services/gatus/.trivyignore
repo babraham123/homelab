@@ -1,0 +1,7 @@
+# go-jose's RSA JWK parsing: the only JWKs gatus parses are Authelia's. x/image's VP8L decoder:
+# gatus decodes no WebP. x/net's IDNA and ReverseProxy trailers: denial of service only, past
+# Authelia.
+CVE-2026-116587 exp:2027-01-31
+CVE-2026-46603 exp:2027-01-31
+CVE-2026-97044 exp:2027-01-31
+CVE-2026-97047 exp:2027-01-31

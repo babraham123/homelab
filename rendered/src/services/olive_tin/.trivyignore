@@ -1,0 +1,15 @@
+# Go stdlib in OliveTin and the bundled docker CLI: Range-header, HTTP/2 SETTINGS, ECH, multipart,
+# media-type, JSON and IDNA resource exhaustion, plus x/net's HTML parser. Denial of service
+# only, and OliveTin is reachable only past Authelia; the docker CLIs never run on untrusted
+# input. The x509 distrust list matters on platforms that skip system roots, not Linux.
+CVE-2026-111943 exp:2027-01-31
+CVE-2026-78661 exp:2027-01-31
+CVE-2026-78667 exp:2027-01-31
+CVE-2026-78669 exp:2027-01-31
+CVE-2026-97031 exp:2027-01-31
+CVE-2026-97044 exp:2027-01-31
+CVE-2026-97047 exp:2027-01-31
+CVE-2026-97048 exp:2027-01-31
+CVE-2026-97049 exp:2027-01-31
+CVE-2026-97050 exp:2027-01-31
+CVE-2026-97053 exp:2027-01-31
