@@ -22,14 +22,16 @@ run against the live instances.
 
 | Node | Jobs |
 | ---- | ---- |
-| secsvcs | `authelia`, `vmalert`, `victoriametrics`, `victorialogs`, `fluentbit`, `gatus`, `crowdsec`, `crowdsec_appsec`, `ntfy`, `traefik`, `node_exporter`, `node_exporter_pve` (pve1) |
+| secsvcs | `authelia`, `vmalert`, `alertmanager`, `victoriametrics`, `victorialogs`, `fluentbit`, `gatus`, `crowdsec`, `crowdsec_appsec`, `ntfy`, `traefik`, `node_exporter`, `node_exporter_pve` (pve1) |
 | websvcs | `vmagent`, `fluentbit`, `crowdsec_appsec`, `finance_exporter`, `traefik`, `node_exporter`, `node_exporter_pve` (pve2), `smartctl`, `nvidia_gpu`, `nvidia_gpu_desktops` (gaming, devtop) |
 | homesvcs | `vmagent`, `fluentbit`, `crowdsec_appsec`, `traefik`, `node_exporter` |
 | vpnsvcs | `vmagent`, `fluentbit`, `haproxy`, `crowdsec_firewall_bouncer`, `headscale`, `tailscaled`, `node_exporter` |
 
-Metric prefixes by job: `authelia_`, `cs_` (both CrowdSec jobs; `cs_appsec_*` from the appsec
-one), `fw_bouncer_`, `gatus_results_`, `haproxy_{frontend,backend,server}_`, `headscale_`,
-`tailscaled_`, `ntfy_`, `traefik_`, `finance_`, `nvidia_smi_`, `smartctl_device_`, `node_`,
+Metric prefixes by job: `authelia_`, `alertmanager_` (`alertmanager_notifications_total` and
+`_failed_total` by `integration`: email, webhook to ntfy), `cs_` (both CrowdSec jobs;
+`cs_appsec_*` from the appsec one), `fw_bouncer_`, `gatus_results_`,
+`haproxy_{frontend,backend,server}_`, `headscale_`, `tailscaled_`, `ntfy_`, `traefik_`,
+`finance_`, `nvidia_smi_`, `smartctl_device_`, `node_`,
 `vm_`/`vmagent_`/`vmalert_`/`vl_`/`fluentbit_`. Written by the nodes' own scripts as node_exporter
 textfiles, so scraped under `job="node_exporter"` (`node_exporter_pve` on the PVE hosts):
 `homelab_*` (backups, snapraid, net probe, deploys, vm_watchdog) and `image_updater_*`.

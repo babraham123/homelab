@@ -32,6 +32,16 @@ scrape_configs:
       password: '%{VM_ADMIN_PASSWORD}'
     metrics_path: /metrics
     relabel_configs: *host
+  - job_name: 'alertmanager'
+    # alertmanager_notifications_total and _failed_total by integration: the only sign
+    # that email and ntfy deliveries work
+    static_configs:
+      - targets: ['{{ inv.addr.secsvcs.alertmanager }}:9093']
+    basic_auth:
+      username: 'admin'
+      password: '%{AM_ADMIN_PASSWORD}'
+    metrics_path: /metrics
+    relabel_configs: *host
   - job_name: 'victorialogs'
     static_configs:
       - targets: ['logs.{{ site.url }}:9428']
