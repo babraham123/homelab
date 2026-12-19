@@ -62,6 +62,7 @@ restore_tuning() {
   fi
 }
 trap restore_tuning EXIT
-short=$(tr ',' '\n' <<< "$tuning" | grep -v '^gc-atime-cutoff=' | grep . | paste -sd, -)
+# sed, not grep: a grep that drops every line exits 1, and pipefail ends the script.
+short=$(sed -E 's/(^|,)gc-atime-cutoff=[^,]*//; s/^,//' <<< "$tuning")
 proxmox-backup-manager datastore update "$store" --tuning "${short:+${short},}gc-atime-cutoff=5"
 pbs_task "$(proxmox-backup-manager garbage-collection start "$store" --output-format json | jq -r .)"
