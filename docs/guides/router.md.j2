@@ -403,7 +403,7 @@ Endpoint-independent mapping (EIM) lets Tailscale peers connect directly.
 ### Tailscale package patch
 
 `src/nodes/router/tailscale.patch` patches the Tailscale package's runtime files (built on package
-0.1.10, CE 2.9.0; source branch `tailscale-router-0.1.10` of the FreeBSD-ports fork):
+0.1.12, CE 2.9.2; started from branch `tailscale-router-0.1.10` of the FreeBSD-ports fork):
 
 - A `SNAT Subnet Routes` checkbox (pfsense/FreeBSD-ports#1462). Unchecked, tailscaled runs with
   `TS_DEBUG_NETSTACK_SUBNETS=0`, so the kernel forwards tailnet traffic through pf and LAN hosts
@@ -413,7 +413,9 @@ Endpoint-independent mapping (EIM) lets Tailscale peers connect directly.
 - A restart waits for the old tailscaled to exit, so new settings always reach the new one.
 
 A package update overwrites the patched files; System >> Patches then lists the patch as not
-applied. Re-apply it as below.
+applied. Re-apply it as below. When Test fails, the package's files changed: copy the three files
+off the router, rebase the patch on them, and check `pkg query '%n %v' pfSense-pkg-Tailscale`
+against the version above.
 
 - Go to System >> Patches >> Add (or edit the existing one)
   - Description = `Tailscale: SNAT knob, auth key, restart`
@@ -485,7 +487,7 @@ FreeBSD-latest: {
 CONF
 export IGNORE_OSVERSION=yes    # FreeBSD's packages are built for an older 16-CURRENT than pfSense's
 pkg -R /root/fbsd-repo update -f
-pkg -R /root/fbsd-repo rquery '%n %v %dn' tailscale    # newest version, no dependencies
+pkg -R /root/fbsd-repo rquery '%n %v %dn' tailscale    # newest version; ca_root_nss is already on pfSense
 pkg -R /root/fbsd-repo fetch -y -o /root/fbsd-pkgs tailscale
 ```
 
