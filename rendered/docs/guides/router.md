@@ -354,7 +354,8 @@ Now work on the firewall rules.
     - WiFiIoT only, the allowlisted services ([networking](../networking.md#vlans)), above the
       RFC1918 block:
       - Allow IPv4 TCP WiFiIoT subnets to 192.168.4.21 port 443 (Home Assistant, via
-        homesvcs's Traefik)
+        homesvcs's Traefik). A browser there without a session stops at the redirect to `auth.`,
+        which stays blocked: the rule is for devices, not for signing in from this network.
       - Allow IPv4 TCP WiFiIoT subnets to 192.168.4.21 port 8883 (Mosquitto; clients need a
         cert from the internal CA)
     - Block IPv4 WiFiIoT subnets to RFC1918
@@ -409,7 +410,8 @@ Endpoint-independent mapping (EIM) lets Tailscale peers connect directly.
   `TS_DEBUG_NETSTACK_SUBNETS=0`, so the kernel forwards tailnet traffic through pf and LAN hosts
   see the client's 100.x address. `--snat-subnet-routes=false` is passed only on Tailscale ≥ 1.104,
   the first FreeBSD build that defines it.
-- The auth key stays out of the system log, and is passed only when the node needs to log in.
+- The auth key stays out of the system log, and is passed only when the node needs to log in,
+  through a temporary file: `tailscale up` prints its flags back when it rejects them.
 - A restart waits for the old tailscaled to exit, so new settings always reach the new one.
 
 A package update overwrites the patched files; System >> Patches then lists the patch as not
