@@ -1,6 +1,6 @@
 # 04. Decouple LLDAP_KEY_SEED from the admin password; document password rotation
 
-Status: ready-for-human
+Status: resolved
 Type: research
 Repo: homelab
 Source: review finding 17
@@ -55,3 +55,7 @@ Document steps 4–5 in `docs/maintenance.md` under "Update secrets".
   before installing the new quadlet, then step 4 and the acceptance checks) is in the apply notes
   (`notes/apply-since-5a50097.md`, steps 0 and 8). If the quadlet lands first, LLDAP fails to
   start on the key-hash check; nothing is lost, set the secret and restart.
+- 2026-12-20 agent: applied 2026-12-18 and resolved. LLDAP logged no `private key encoding`
+  line, so its stored key already matched `lldap_key_seed`, and the live quadlet reads the seed
+  from that secret; only `lldap_admin_password` changed. `admin` binds with the new password at
+  `ldap.`, and a regular user signs in through Authelia.

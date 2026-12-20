@@ -76,3 +76,12 @@ trivy image --severity HIGH,CRITICAL --ignore-unfixed -q \
 - [ ] The running linkding image has no fixable CRITICAL in chromium or PyJWT
 - [ ] No `accept` is needed for linkding's current digest
 - [ ] storyteller runs a digest whose Next has the GHSA-2464-fhr4-w9xw fix
+
+## Comments
+
+- 2026-12-20 agent: linkding half done, the ticket stays open for storyteller. linkding is built
+  on websvcs from `latest-plus` with `apt-get upgrade` (08c9658a), which clears the Chromium
+  findings. The built image still carried upstream's Python findings (PyJWT CVE-2026-102268,
+  Django, cross-spawn, certifi) and runs on an `accept` from 2026-12-18; a new upstream digest or
+  the weekly rebuild clears them. storyteller runs the digest accepted 2026-12-19, still on Next
+  15.5 without the GHSA-2464-fhr4-w9xw fix.

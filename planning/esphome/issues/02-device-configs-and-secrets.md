@@ -1,6 +1,6 @@
 # 02. Shared device config, secrets.yaml, and backups of the config volume
 
-Status: ready-for-human
+Status: resolved
 Type: task
 Repo: homelab
 Source: maintainer request 2026-10-13; design in [spec.md](../spec.md)
@@ -86,3 +86,8 @@ Onboarding follows [docs/guides/esphome.md.j2](../../../docs/guides/esphome.md.j
     /root/homelab-rendered/src/nodes/homesvcs/install_svcs.sh esphome
     sha256sum -c /root/esphome-device.sha256 && rm /root/esphome-device.sha256
     ```
+
+- 2026-12-20 agent: applied 2026-12-18 and resolved. A test device made with "+ New Device"
+  validated without asking for Wi-Fi credentials, so `secrets.yaml` and `common/base.yaml` are in
+  place. The byte-identical reinstall and the `stat` of `secrets.yaml` weren't recorded; the
+  install case writes it 600 root-owned and touches no device file.

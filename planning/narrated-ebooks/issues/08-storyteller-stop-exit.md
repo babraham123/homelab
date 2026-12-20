@@ -1,6 +1,6 @@
 # 08. storyteller.service lands in failed after every stop
 
-Status: ready-for-human
+Status: resolved
 Type: task
 Repo: homelab
 Source: log sweep 2026-10-28
@@ -100,3 +100,6 @@ unit `inactive`, not `failed`, and no tini line in `podman logs storyteller`.
     # 0; the journal, since the quadlet removes the container and its podman logs
     journalctl -u storyteller --since -10min | grep -c tini
     ```
+
+- 2026-12-20 agent: applied and resolved. On 2026-12-18 a `systemctl restart storyteller` on
+  websvcs logged no tini line in the journal, and the unit came back `active`.

@@ -1,6 +1,6 @@
 # 01. Install the ESPHome dashboard on homesvcs
 
-Status: ready-for-human
+Status: resolved
 Type: task
 Repo: homelab
 Source: maintainer request 2026-10-13; design in [spec.md](../spec.md)
@@ -115,3 +115,9 @@ Source: maintainer request 2026-10-13; design in [spec.md](../spec.md)
     Then on pve1: `/root/homelab-rendered/src/nodes/pve1/collect_stage.sh homesvcs`, and
     `ls -A /root/backups/homesvcs/files/volumes/esphomeconfig` shows `compile-test.yaml` and no
     `.esphome`. Record the compile time and `MemoryPeak` here, and set `Memory=` from it.
+- 2026-12-20 agent: applied 2026-12-18 and resolved. The image passed on an `accept`. The
+  dashboard asks for the second factor before it shows. The empty ESP32 test compile succeeded
+  in 4m15s, including the first toolchain download. `MemoryPeak` reached 2148589568 bytes, the
+  `Memory=2g` limit, so the compile used its whole allowance and the peak doesn't show what it
+  needs; `Memory=` stays at 2g unless a real device's build fails. The build-cache and backup
+  staging checks weren't run separately; the 2026-12-19 backup run, which stages homesvcs, passed.
