@@ -102,6 +102,7 @@ yt_to_audiobook images carry their own batch runners (`/opt/*_batch.py`, from ea
 | pve1 | ct_watch (timer) | Daily ctlogs.dev check for certs the homelab didn't request ([Security](security.md#tls-and-trust-hierarchy)) |
 | secsvcs | net_probe (timer) | Hourly pings, speed tests and iperf3 across the network ([net-probe](https://github.com/babraham123/net-probe), pinned by release tag and sha256; [Networking](networking.md#throughput-monitoring)); "Network" dashboard |
 | websvcs, vpnsvcs | iperf3_server | iperf3 target for net_probe, `:5201`, secsvcs only |
+| pve1 | wan_allowlist (timer) | Every 15 min, the home's public IP onto CrowdSec's `home-wan` allowlist ([Security](security.md#the-edge-haproxy)) |
 | pve1 | backup_orchestrator (timer) | Weekly backup run ([Storage and backups](#storage-and-backups)) |
 | websvcs | snapraid sync/scrub (timers), smartmontools, smartctl_exporter, hd-idle | Media array parity, disk health and spin-down; "Disks" dashboard |
 | vpnsvcs | haproxy | Public ingress ([Networking](networking.md#ingress-the-three-tier-chain)) |

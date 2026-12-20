@@ -8,3 +8,6 @@ commands:
     script: nodes/router/commands.sh
   - name: start_pve2
     script: nodes/router/commands.sh
+  - name: wan_ip_addr
+    script: nodes/router/commands.sh
+    pve1_file_transfer: true

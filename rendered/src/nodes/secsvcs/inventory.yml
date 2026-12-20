@@ -145,6 +145,10 @@ commands:
   - name: backup
     run: [sudo /root/homelab-rendered/src/nodes/secsvcs/backup.sh]
     pve1_file_transfer: true
+  # pve1's wan_allowlist timer: the home's public IP on CrowdSec's allowlist
+  - name: allowlist_ip_addr
+    script: services/crowdsec/allowlist_ip_addr.sh
+    pve1_file_transfer: true
   # Alertmanager silences for maintenance (src/services/alertmanager/mute_alerts.sh)
   - name: mute_alerts_1h
     script: services/alertmanager/mute_alerts.sh

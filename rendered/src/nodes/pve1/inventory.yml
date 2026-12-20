@@ -5,6 +5,7 @@ services:
   cert_notifier: {}
   ct_watch: {}
   backup_orchestrator: {}
+  wan_allowlist: {}
 commands:
   - name: archive_repo
     script: nodes/pve1/commands.sh

@@ -50,6 +50,10 @@ case "$1" in
     echo "pve2 didn't answer pings within 5 minutes of the wake packet" >&2
     exit 1
     ;;
+  wan_ip_addr)
+    # pfSense's own record of the WAN address (DHCP), for pve1's wan_allowlist timer
+    php -r 'require_once("config.inc"); require_once("interfaces.inc"); echo get_interface_ip("wan"), "\n";'
+    ;;
   *)
     echo "Unauthorized command: $1" >&2
     exit 1

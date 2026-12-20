@@ -181,6 +181,9 @@ case "$(hostname)" in
       install_backup_orchestrator)
         sudo /root/homelab-rendered/src/nodes/pve1/install_svcs.sh backup_orchestrator
         ;;
+      install_wan_allowlist)
+        sudo /root/homelab-rendered/src/nodes/pve1/install_svcs.sh wan_allowlist
+        ;;
       archive_repo)
         sudo /root/homelab-rendered/src/nodes/pve1/commands.sh archive_repo
         ;;
@@ -405,6 +408,10 @@ case "$(hostname)" in
       backup)
         require_pve1
         sudo /root/homelab-rendered/src/nodes/secsvcs/backup.sh
+        ;;
+      allowlist_ip_addr)
+        require_pve1
+        sudo /root/homelab-rendered/src/services/crowdsec/allowlist_ip_addr.sh allowlist_ip_addr
         ;;
       mute_alerts_1h)
         sudo /root/homelab-rendered/src/services/alertmanager/mute_alerts.sh mute_alerts_1h

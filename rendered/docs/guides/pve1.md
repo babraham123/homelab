@@ -201,6 +201,9 @@ cp src/base/debian/msmtprc /etc
 src/nodes/pve1/install_svcs.sh cert_notifier
 # Daily ntfy alert on certificates for the domain this homelab didn't request
 src/nodes/pve1/install_svcs.sh ct_watch
+# Every 15 min, the home's public IP onto CrowdSec's allowlist (needs the router's and
+# secsvcs's dispatchers)
+src/nodes/pve1/install_svcs.sh wan_allowlist
 ```
 
 ## Backups

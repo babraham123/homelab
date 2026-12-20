@@ -38,6 +38,10 @@ case "${SSH_ORIGINAL_COMMAND:-}" in
   start_pve2)
     sudo /root/router-src/commands.sh start_pve2
     ;;
+  wan_ip_addr)
+    require_pve1
+    sudo /root/router-src/commands.sh wan_ip_addr
+    ;;
   *)
     unauthorized "command '${SSH_ORIGINAL_COMMAND:-}'"
     ;;

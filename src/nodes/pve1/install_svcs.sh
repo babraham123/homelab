@@ -44,6 +44,15 @@ case $1 in
     systemctl restart backup_orchestrator.timer
     exit 0
     ;;
+  wan_allowlist)
+    install -D -m 644 -t /etc/systemd/system nodes/pve1/wan_allowlist.{service,timer}
+
+    systemctl daemon-reload
+    systemctl enable wan_allowlist.timer
+    systemctl restart wan_allowlist.timer
+    systemctl start wan_allowlist.service
+    exit 0
+    ;;
   *)
     die "unknown service: $1"
     ;;

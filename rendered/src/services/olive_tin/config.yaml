@@ -402,6 +402,14 @@ dashboards:
               timeout: 60
 
           - inlineAction:
+              title: pve1 Install Wan Allowlist
+              icon: <iconify-icon icon="material-symbols:host-rounded"></iconify-icon>
+              shell: ssh autoadmin@pve1 install_wan_allowlist
+              id: pve1_install_wan_allowlist
+              maxConcurrent: 1
+              timeout: 60
+
+          - inlineAction:
               title: pve1 Archive Repo
               icon: <iconify-icon icon="material-symbols:host-rounded"></iconify-icon>
               shell: ssh autoadmin@pve1 archive_repo

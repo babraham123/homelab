@@ -1,0 +1,17 @@
+# /etc/systemd/system/wan_allowlist.service
+
+[Unit]
+Description="Homelab: Keeps the home's public IP on CrowdSec's allowlist"
+Wants=network-online.target
+# The router is a VM on this host, started by pve-guests.service
+After=network-online.target pve-guests.service
+
+[Service]
+Type=oneshot
+
+Environment=TZ=America/Los_Angeles
+
+ExecStart=/root/homelab-rendered/src/nodes/pve1/wan_allowlist.sh
+
+# The script's retries take up to about 7 minutes
+TimeoutStartSec=10m

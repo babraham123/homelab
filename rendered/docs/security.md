@@ -57,6 +57,12 @@ HAProxy on the VPS filters before routing (config: `src/services/haproxy/haproxy
     home's public IP at the VPS);
   - rule exclusions turn a CRS rule off only for the requests it misjudges
     (`src/services/crowdsec/rule_exclusions.yaml.j2`);
+  - the home's public IP is on CrowdSec's `home-wan` allowlist, so it's never banned and skips
+    AppSec: home devices that resolve through public DNS (Gatus among them) arrive from it, and a
+    ban would make the VPS drop the home's tailnet. pve1's `wan_allowlist` timer reads the
+    router's WAN address (`wan_ip_addr`) every 15 minutes and hands it to secsvcs
+    (`allowlist_ip_addr`); each entry expires after an hour, so a stopped timer or a changed IP
+    leaves nothing stale;
   - the homelab's own ranges (the LANs, VLANs, tailnet and container subnets) are only alerted
     on: a match lets the request through and keeps the alert, so false
     positives show up for rule exclusions without breaking anything at home

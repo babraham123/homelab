@@ -222,8 +222,8 @@ cd /root/ca
   - Login at `https://auth.janedoe.com`
   - `ssh manualadmin@pve1` from the workstation, no host-key prompt
   - `pvesm status` shows `pbs2` active
-  - `systemctl status cert_notifier.timer ct_watch.timer vm_watchdog node_exporter
-    backup_orchestrator.timer --no-pager`
+  - `systemctl status cert_notifier.timer ct_watch.timer wan_allowlist.timer vm_watchdog
+    node_exporter backup_orchestrator.timer --no-pager`
 - Power off pve2: `ssh autoadmin@pve2 shutdown`
 
 ### Router without a VM backup

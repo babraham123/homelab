@@ -1,0 +1,15 @@
+# /etc/systemd/system/wan_allowlist.timer
+
+[Unit]
+Description="Homelab: Runs wan_allowlist.service every 15 minutes"
+RefuseManualStart=no
+RefuseManualStop=no
+
+[Timer]
+# Entries expire an hour after they're set (wan_allowlist.sh), so four runs fit in one.
+OnBootSec=5min
+OnUnitActiveSec=15min
+Unit=wan_allowlist.service
+
+[Install]
+WantedBy=timers.target
