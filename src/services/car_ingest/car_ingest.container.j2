@@ -1,8 +1,9 @@
 # /etc/containers/systemd/car_ingest.container
 # Ref: https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html
 # A oneshot job, not a server: car_ingest.timer runs it every 15 minutes. It imports the
-# Car Scanner recordings and WiCAN batches uploaded to copyparty's /car into VictoriaMetrics
-# on secsvcs (https://github.com/babraham123/car-ingest).
+# Car Scanner recordings and WiCAN or ELM327 batches uploaded to copyparty's /car into
+# VictoriaMetrics on secsvcs (https://github.com/babraham123/car-ingest). A file whose
+# source isn't in cars.sources waits in /car until it is.
 
 [Unit]
 Description="Homelab: Imports car recordings from copyparty into VictoriaMetrics"
@@ -27,7 +28,6 @@ IP={{ inv.addr.websvcs.car_ingest }}
 Environment=TZ={{ personal.timezone }}
 Environment=CAR_INGEST_VM_URL=https://metrics.{{ site.url }}
 Environment=CAR_INGEST_RETENTION_DAYS={{ retention.metric_days }}
-Environment=CAR_INGEST_DEFAULT_CAR={{ cars.default }}
 {%- set sources = cars.sources | default({}, true) %}
 Environment=CAR_INGEST_CAR_SOURCES={% for source, car in sources.items() %}{{ source }}={{ car }}{{ "," if not loop.last }}{% endfor %}
 Secret=victoriametrics_admin_password,type=env,target=CAR_INGEST_VM_PASSWORD

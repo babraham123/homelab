@@ -53,7 +53,7 @@ Container catalog, host services, observability and backups. Hostnames use the p
 | .23 | crowdsec_appsec | crowdsec | WAF for the node's Traefik ([Security](security.md#the-edge-haproxy)) | n/a |
 | .24 | bookmark_handoff | built from babraham123/bookmark-handoff | linkding `toread` → Readeck, Readeck `listen` → Calliope inbox, linkding `tolisten` → video inbox (timer) | n/a |
 | .25 | yt_to_audiobook | built from babraham123/yt-to-audiobook | Batch job: YouTube audio + captions → read-along EPUB for Storyteller | n/a |
-| .26 | car_ingest | built from babraham123/car-ingest | Car Scanner `.brc` recordings and WiCAN `.jsonl.gz` batches in copyparty's `/car` → VictoriaMetrics, every 15 min (timer) | n/a |
+| .26 | car_ingest | built from babraham123/car-ingest | Car Scanner `.brc` recordings and WiCAN or ELM327 `.jsonl.gz` batches in copyparty's `/car` → VictoriaMetrics, every 15 min (timer); files from a source not in `cars.sources` wait | n/a |
 | .50 | finance_exporter | built from babraham123/finance-exporter | Market prices, FRED rates and Treasury yields for VictoriaMetrics | n/a |
 
 - `nginx` serves `/var/opt/nginx/www` by subdomain (`www/`, `wifi/` (redirects to the AP's admin

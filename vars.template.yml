@@ -159,14 +159,17 @@ ticker:
   tips: [10Y]
   rates: [T10Y2Y, MORTGAGE30US]
 
-# car_ingest's `car` label (src/services/car_ingest/car_ingest.container.j2). WiCAN
-# batches name their dongle (wican:<BLE MAC>, with every character outside [A-Za-z0-9._-]
-# made _); sources maps it to a car. Car Scanner recordings, and batches named otherwise,
-# get default. An unmapped dongle is labelled with its id, so it shows up as its own car.
+# car_ingest's `car` label (src/services/car_ingest/car_ingest.container.j2): sources maps
+# each file's source to a car. A batch's source is its dongle or adapter (wican:<BLE MAC> or
+# elm327:<BLE MAC>, with every character outside [A-Za-z0-9._-] made _); a Car Scanner
+# recording's is the car's VIN, or its Car Scanner car name when the car reports no VIN.
+# Files from an unmapped source wait in copyparty's /car, and car_ingest's log names the
+# source to add.
 cars:
-  default: ev6
   sources:
     wican_AA_BB_CC_DD_EE_01: ev6
+    elm327_AA_BB_CC_DD_EE_03: ev6
+    KNAC00000A0000000: ev6
 
 
 # tools/render_src.sh appends the node inventory (src/nodes/<node>/inventory.yml, as the
