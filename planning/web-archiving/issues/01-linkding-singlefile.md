@@ -111,3 +111,6 @@ cases). Verified: the render and `archive.` wiring, Authelia login, Gatus and Ho
 `toread` bookmark handed to Readeck (03). Still owed on the host: a SingleFile upload from the
 extension, a Pinkt share with no Chromium left behind, `/api/` refused from outside, and a staged
 database's `integrity_check`.
+
+2026-12-19: a page shared from Pinkt got a server-side snapshot and left no `single-file` or
+Chromium process in the container (the signal denials behind the earlier failure are fixed in 05).

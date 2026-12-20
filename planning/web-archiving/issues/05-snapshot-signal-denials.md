@@ -1,6 +1,6 @@
 # 05. Server-side snapshots hang: AppArmor denies signals inside containers
 
-Status: needs-triage
+Status: resolved
 Type: task
 Repo: homelab
 Source: apply session 2026-11-17, a bookmark shared from Pinkt showed "New snapshot (failed)"
@@ -93,3 +93,6 @@ Seen on websvcs only. The other Podman nodes are unchecked.
   new bookmark got its snapshot. Still to check before resolving: no `single-file` or Chromium
   left after a snapshot, and an hour without signal denials on each node once the other
   containers have restarted (they keep the stacked label until then).
+- 2026-12-19 agent: both remaining checks pass. A page shared from Pinkt got its snapshot, and
+  `podman top linkding` afterwards showed only uwsgi, supervisord and huey. `journalctl -k --since
+  -1h` held no `apparmor="DENIED" operation="signal"` line on websvcs, secsvcs or homesvcs.
