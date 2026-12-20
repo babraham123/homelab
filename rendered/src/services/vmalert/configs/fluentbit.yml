@@ -6,7 +6,10 @@ groups:
         # An hour, not minutes: vpnsvcs ships a few lines per half hour, so a 5m rate hit 0
         # on a healthy node. Its quietest hour still carries a dozen records. Input can't gate
         # this: it counts the whole journal, and the Lua filter drops the units not shipped.
-        expr: increase(fluentbit_output_proc_bytes_total[1h]) == 0
+        # Only series still scraped: once a node stops reporting (pve2 powered off, the VPS
+        # unreachable), the window's last lone sample gives increase 0 about 55 minutes later.
+        # Absence has its own alerts.
+        expr: increase(fluentbit_output_proc_bytes_total[1h]) == 0 and fluentbit_output_proc_bytes_total
         for: 5m
         labels:
           severity: critical
