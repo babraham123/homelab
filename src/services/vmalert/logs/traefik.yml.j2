@@ -31,6 +31,10 @@ groups:
         annotations:
 {%- raw %}
           summary: "Traefik on {{ $labels.host }} sees clients as {{ $labels.ClientHost }}"
-          description: "{{ $value }} requests in 5 minutes. From a gateway or the router: pfSense SNATs the tailnet; tailscale debug prefs there should show \"NoSNAT\": true (docs/guides/router.md, System Patches). From the VPS: a HAProxy backend lacks send-proxy-v2, so public clients skip the WAF and reach the home-only APIs."
+          description: >-
+            {{ $value }} requests in 5 minutes. From a gateway or the router: pfSense SNATs the
+            tailnet; tailscale debug prefs there should show "NoSNAT": true (docs/guides/router.md,
+            System Patches). From the VPS: a HAProxy backend lacks send-proxy-v2, so public
+            clients skip the WAF and reach the home-only APIs.
 {%- endraw %}
 ...

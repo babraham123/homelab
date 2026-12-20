@@ -268,7 +268,10 @@ groups:
           severity: info
         annotations:
           summary: "{{ $labels.host }}/{{ $labels.container }} blocked for {{ $value }} days: {{ $labels.cves }}"
-          description: "The old image keeps running. After review, add the CVEs to the service's .trivyignore with an exp: date, or on {{ $labels.host }} run: sudo image_updater accept {{ $labels.container }}. Findings: journalctl -u image_updater."
+          description: >-
+            The old image keeps running. After review, add the CVEs to the service's .trivyignore
+            with an exp: date, or on {{ $labels.host }} run: sudo image_updater accept
+            {{ $labels.container }}. Findings: journalctl -u image_updater.
 
   - name: car_ingest
     rules:
@@ -281,5 +284,7 @@ groups:
           severity: warning
         annotations:
           summary: "{{ $value }} car files wait for their car"
-          description: "Add each source car_ingest logs (journalctl -u car_ingest) to cars.sources in vars.yml and reinstall car_ingest; files older than the metric retention can't be imported."
+          description: >-
+            Add each source car_ingest logs (journalctl -u car_ingest) to cars.sources in vars.yml
+            and reinstall car_ingest; files older than the metric retention can't be imported.
 ...
