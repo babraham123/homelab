@@ -148,3 +148,10 @@ this ticket's comments.
   `tests/test_car_ingest.py`, and the JSONL notes are its `docs/wican-jsonl.md`. The `cars` map
   still lives in `vars.yml` and reaches the container as environment variables. Deploy is
   repo-extraction/09.
+- 2026-12-19: car-ingest v1.1.0 drops the default car. Every file's car comes from its source
+  through `cars.sources`: a batch's dongle or adapter id, or a Car Scanner recording's VIN (its car
+  name without one). A file from an unmapped source waits in `/car` (`car_ingest_files_waiting`,
+  alert `CarFilesWaiting`) instead of being labelled with its source, and `cars.default` is gone.
+  It also imports BT Courier's live ELM327 batches (vLinker MC+, `elm327_<MAC>`), takes units from
+  every vehicle profile, and the Car dashboard shows its Battery and Engine rows only when they
+  have data. Setup is in `docs/guides/car.md`.

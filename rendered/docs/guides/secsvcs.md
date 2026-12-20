@@ -82,6 +82,9 @@ journalctl -eu authelia
   - Create the `telemetry_access` group (metrics, logs and alert UIs), add your user to it
   - Create the `grafana_admin`, `hass_admin`, `command_admin` and `files_admin` groups, add your
     user to them
+  - Create the user `car_uploader` with a long random password, in no group: BT Courier uploads
+    car data with it ([car guide](./car.md#upload-target)). Authelia lets it only `PUT`/`POST`
+    under `files.janedoe.com/car/`; keep the password in Vaultwarden
   - Restore the authelia middleware
     `/root/homelab-rendered/src/base/podman/install_svcs.sh traefik`
 

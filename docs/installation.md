@@ -35,6 +35,7 @@ Now follow the guides in this specific order:
 1. secsvcs services (auth, monitoring, alerting): [secsvcs](guides/secsvcs.md)
 1. VPN setup, user access (enroll personal devices): [vpnsvcs](guides/vpnsvcs.md)
 1. websvcs services (web apps): [websvcs](guides/websvcs.md)
+1. Car telemetry (BT Courier on the phone, car_ingest, the Car dashboard): [car](guides/car.md)
 1. homesvcs services (home automation): [homesvcs](guides/homesvcs.md)
 1. gaming (Windows VM, GPU passthrough, Sunshine): [vm_windows](guides/vm_windows.md),
    [gaming](guides/gaming.md)
