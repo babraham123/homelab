@@ -45,6 +45,8 @@ case $1 in
       /etc/opt/crowdsec_appsec/config/parsers/s02-enrich/homelab-allowlist.yaml
     install -D -m 644 services/crowdsec/home_detect_only.yaml \
       /etc/opt/crowdsec_appsec/config/appsec-configs/homelab-home-detect-only.yaml
+    install -D -m 644 services/crowdsec/rule_exclusions.yaml \
+      /etc/opt/crowdsec_appsec/config/appsec-configs/homelab-rule-exclusions.yaml
     install_quadlet services/crowdsec/crowdsec_appsec.container services/crowdsec/appsecdata.volume
     install_dropins crowdsec_appsec
     reload_restart crowdsec_appsec

@@ -40,10 +40,13 @@ Environment=CACERT_FILE=/certificates/ca.chain.pem
 Environment=CLIENT_CERT_FILE=/certificates/appsec.cert.pem
 Environment=CLIENT_KEY_FILE=/certificates/appsec.key.pem
 # In-band, blocking with a 403: virtual patches for known CVEs, the generic rules and the
-# Core Rule Set. A CRS match blocks the request without banning its IP: its rules are
-# native, which the appsec-vpatch ban scenario skips. The homelab's own devices are only
-# alerted on (appsec.yaml).
+# Core Rule Set. A CRS match blocks the request without banning its IP: appsec-vpatch, the
+# ban scenario kept, skips native (CRS) rules. Both collections also bring appsec-native,
+# which bans after four CRS blocks in a minute, and a false positive from a hairpinned home
+# device would ban the home's public IP at the VPS, cutting the tailnet; the entrypoint
+# removes it on every start. The homelab's own devices are only alerted on (appsec.yaml).
 Environment="COLLECTIONS=crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules"
+Environment=DISABLE_SCENARIOS=crowdsecurity/appsec-native
 Environment=APPSEC_CONFIGS=crowdsecurity/crs-inband
 Environment=APPSEC_RULES=crowdsecurity/crs
 Environment=LEVEL_WARN=true

@@ -52,7 +52,11 @@ HAProxy on the VPS filters before routing (config: `src/services/haproxy/haproxy
   - in-band, blocking with a 403: CrowdSec's virtual patches for known CVEs and its generic rules
     (`crowdsecurity/appsec-virtual-patching`, `appsec-generic-rules`), where two different rules
     hit by one IP within a minute ban it, and the OWASP Core Rule Set (`crowdsecurity/crs-inband`),
-    which blocks the request without a ban;
+    which blocks the request without a ban (the collections' `appsec-native` ban scenario is
+    removed: a false positive from a home device that resolved through public DNS would ban the
+    home's public IP at the VPS);
+  - rule exclusions turn a CRS rule off only for the requests it misjudges
+    (`src/services/crowdsec/rule_exclusions.yaml.j2`);
   - the homelab's own ranges (the LANs, VLANs, tailnet and container subnets) are only alerted
     on: a match lets the request through and keeps the alert, so false
     positives show up for rule exclusions without breaking anything at home

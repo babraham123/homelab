@@ -1,0 +1,18 @@
+# /etc/opt/crowdsec_appsec/config/appsec-configs/homelab-rule-exclusions.yaml
+# Ref: https://docs.crowdsec.net/docs/next/appsec/configuration_rule_management
+# Core Rule Set false positives, each rule turned off only for the requests it misjudges.
+# Rule IDs come from `cscli alerts inspect -d ID` (rule_ids) on secsvcs.
+---
+name: homelab/rule-exclusions
+pre_eval:
+  # 920420, content type not allowed: OliveTin's streaming call (EventStream) speaks the
+  # Connect protocol, application/connect+json, outside the CRS's allowed types. Its unary
+  # calls are application/json and pass.
+  - filter: |
+      IsInBand
+      && req.Host == "command.{{ site.url }}"
+      && req.URL.Path startsWith "/api/olivetin.api.v1.OliveTinApiService/"
+      && req.Header.Get("Content-Type") startsWith "application/connect+"
+    apply:
+      - RemoveInBandRuleByID(920420)
+...

@@ -178,3 +178,11 @@ vpnsvcs and secsvcs guides get the install steps; an ADR for LAPI on secsvcs and
   ranges (`inv.home_cidrs`, shared with the allowlist; the VPS's own addresses excluded) through
   on any in-band match and keeps the alert, so their false positives can be reviewed. Left: rule
   exclusions after a few weeks of alerts, and the secsvcs-off fail2ban check.
+
+- 2026-12-19: first rule exclusion. OliveTin's `EventStream` (Connect streaming,
+  `application/connect+json`) scores 5 on 920420; a LAN tab sent ~600 alerts in 6 hours. The same
+  call from the home's public IP (the device resolved through public DNS) was blocked four times
+  and `crowdsecurity/appsec-native`, which the AppSec collections now bring, banned that IP for
+  4h: the VPS dropped the home's tailnet, metrics, logs and Gatus's checks. 920420 is off for
+  that path and content type (`rule_exclusions.yaml.j2`), and `appsec-native` is removed
+  (`DISABLE_SCENARIOS`), so CRS blocks without a ban again.
