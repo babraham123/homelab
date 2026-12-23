@@ -179,4 +179,16 @@ foreach ($gw_array as $gw => $gateway) {
         $substatus
     );
 };
+
+// Whether the service script still carries src/nodes/router/tailscale.patch, by the restart
+// function only the patch defines. A Tailscale package update replaces the script, and
+// with it the patch, without saying so.
+$rc_script = @file_get_contents("/usr/local/etc/rc.d/pfsense_tailscaled");
+if ($rc_script !== false) {
+    printf(
+        "tailscale_patch,host=%s applied=%d\n",
+        $host,
+        strpos($rc_script, "wait_for_tailscaled_exit") !== false
+    );
+}
 ?>

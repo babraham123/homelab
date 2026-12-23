@@ -5,32 +5,40 @@
 # A prompt is a last line ending in "$ ", "# " or "% " (remote bash, root, local zsh) after
 # 2 s without output. A pause while typing, a long sleep, sudo's password prompt or a progress
 # line like "45%" doesn't match, so the wait lasts as long as the command does.
+# The output is cut for reading: podman's container create/init/start journal lines and
+# systemctl's process tree are dropped, lines end at 400 characters and only the last 200
+# lines print. tools/session_log.sh reads the rest.
 # Usage:
-#   tools/wait_prompt.sh [LOG]    # default notes/session.log
+#   tools/wait_prompt.sh [--from BYTES] [LOG]    # default notes/session.log
+# --from counts output from that log size instead of the size at launch, for a caller that
+# changed the terminal first (tools/apply_step.sh).
 
 # shellcheck source=tools/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
+from=
+if [[ ${1:-} == --from ]]; then
+  from=${2:?usage: $0 [--from BYTES] [LOG]}
+  shift 2
+fi
 log=${1:-notes/session.log}
-start_cmd="script -q -a -F ${log} zsh -f -o interactivecomments"
+start_cmd="tools/apply_shell.sh"
 # script(1) holds the log for as long as the recorded shell runs
 recording() { pgrep -qf "script .*${log}"; }
 [[ -f $log ]] || die "no ${log}: start the session with ${start_cmd}"
 recording || die "no recorded session on ${log}: start one with ${start_cmd}"
 
-# CSI and OSC sequences, then each line's text after its last carriage return (zsh's
-# PROMPT_SP filler, progress bars redrawing), then characters erased by a backspace
-clean() {
-  perl -pe '
-    s/\e\[[0-?]*[ -\/]*[@-~]//g; s/\e\][^\a\e]*(?:\a|\e\\)//g; s/\e[()=>][0-9A-Za-z]?//g;
-    s/\r+\n/\n/g; s/[^\n]*\r//g; 1 while s/[^\x08]\x08//;
+readable() {
+  awk '
+    /podman\[[0-9]+\]: .*container (create|init|start)/ || /^ +(│|├|└)/ { next }
+    { print (length($0) > 400 ? substr($0, 1, 400) "…" : $0) }
   '
 }
 
 size_of() { stat -f %z "$log"; }
-start=$(size_of)
-last=$start
+start=${from:-$(size_of)}
+last=$(size_of)
 quiet=0
 while sleep 0.5; do
   recording || die "the recorded session on ${log} ended: start another with ${start_cmd}"
@@ -38,11 +46,13 @@ while sleep 0.5; do
   if (( size < start )); then start=0; fi    # the log was truncated
   if (( size != last )); then last=$size quiet=0; continue; fi
   if (( size == start || ++quiet < 4 )); then continue; fi
-  line=$(tail -c 400 "$log" | clean | awk 'NF { l = $0 } END { printf "%s", l }')
+  line=$(tail -c 400 "$log" | clean_terminal | awk 'NF { l = $0 } END { printf "%s", l }')
   if [[ $line =~ [\$#%]\ $ ]]; then
-    output=$(tail -c "+$((start + 1))" "$log" | clean)
+    output=$(tail -c "+$((start + 1))" "$log" | clean_terminal | readable)
     lines=$(printf '%s\n' "$output" | wc -l | tr -d ' ')
-    if (( lines > 200 )); then echo "(first $((lines - 200)) of ${lines} lines dropped; see ${log})"; fi
+    if (( lines > 200 )); then
+      echo "(first $((lines - 200)) of ${lines} lines dropped; tools/session_log.sh PATTERN searches them)"
+    fi
     printf '%s\n' "$output" | tail -n 200
     exit 0
   fi

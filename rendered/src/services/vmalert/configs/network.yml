@@ -22,6 +22,15 @@ groups:
         annotations:
           summary: "secsvcs can't ping the VPS over Tailscale"
           description: "Public traffic rides this path. tailscale status on pfSense and the VPS; the Headscale ACL lets secsvcs ping public@."
+      - alert: RouterTailscalePatchMissing
+        # From the router's Telegraf plugin (src/nodes/router/plugins/telegraf_pfifgw.php)
+        expr: tailscale_patch_applied == 0
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "pfSense's Tailscale package has lost the homelab patch"
+          description: "A package update replaced the patched files: the next tailscaled restart turns SNAT back on and logs the auth key. Re-apply src/nodes/router/tailscale.patch (router guide, Tailscale package patch)."
       - alert: NetProbeStale
         # A probe that has never succeeded has no success series, so the last clause goes by its
         # attempts: two days of them with no success is stale too. The speed test crashed on every

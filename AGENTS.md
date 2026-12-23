@@ -20,6 +20,12 @@ it to see rendered output, but edit only the templates.
 - Ask whether a service is deployed on a host before relying on it; the repo shows what's written,
   not what's applied.
 
+## Changing the nodes
+
+The human applies every change to a node. After committing one, write its deploy, install and
+check commands into the main checkout's `notes/apply.md`, in the format of
+`docs/agents/apply-notes.md`. Reading logs and metrics (`docs/queries.md`) is yours to do.
+
 ## Worktrees
 
 New worktrees branch from the main checkout's `HEAD`, local `main` (`worktree.baseRef` in

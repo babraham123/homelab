@@ -333,6 +333,28 @@ pfSense templatizes its "DNS Resolver" settings into Unbound configs:
 | `/var/unbound/domainoverrides.conf` | Domain overrides |
 | `/var/unbound/dhcpleases_entries.conf` | DHCP static entries |
 
+### Laptop resolvers
+
+A deploy or `ssh` from the Mac that times out or reports a node "not reachable" is often the Mac
+resolving the name wrongly. `tools/apply_preflight.sh` checks every node's name against `vars.yml`.
+
+```bash
+scutil --dns | grep -m3 nameserver                 # the resolver in use
+dscacheutil -q host -a name pve1.janedoe.com       # what ssh will get; dig bypasses this path
+dig +short @100.100.100.100 pve1.janedoe.com       # the tailnet resolver, asked directly
+```
+
+- **A local DNS proxy (NextDNS) holds the resolver**: `scutil` shows `127.0.0.1`, and a DNS server
+  pinned on Wi-Fi with `networksetup -setdnsservers` is bypassed. Home names then get their public
+  answer, the VPS's address. Turn the proxy off, or go by address and keep the host key check:
+  `ssh -o HostKeyAlias=pve1 autoadmin@192.168.4.10 COMMAND`.
+- **On the tailnet, a name returns nothing**: the Tailscale client answers for the whole site
+  domain from Headscale's records, so a name missing from
+  `src/services/headscale/extra_records.json.j2` is `NXDOMAIN` and never reaches public DNS. Add
+  the record; Headscale reloads the file when it changes.
+- **Switching Wi-Fi DNS or the tailnet mid-session**: an `ssh` started during the switch can hang
+  before its password prompt. Interrupt it and run it again.
+
 ### mDNS
 
 ```bash

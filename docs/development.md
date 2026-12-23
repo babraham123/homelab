@@ -81,6 +81,17 @@
   tests)
 - Router (`/bin/sh` on pfSense), gaming and macOS scripts get a copy of their own directory only, so
   they stand alone; `msmtp_password.sh` runs under msmtp with no options set, so it stands alone too
+- A node's hostname is its node name (`hostname -s` is `pve1`, `secsvcs`, ...), so scripts and
+  guides build paths like `nodes/$(hostname -s)/` without a guard
+
+### Python
+
+Where a script runs decides what it may import:
+
+- On the laptop (git hooks, `tools/`): third-party libraries, run through `uv`
+- Directly on a node: the standard library only
+- A node job that needs libraries: a built container, like `geoip_generator`
+- Templates are rendered by `jinjanate`; only tests import `jinja2` directly
 
 ### Diagrams
 
@@ -260,6 +271,8 @@ repo root, in parallel; helpers shared by the suites are in `tests/lib.sh`. Plai
   test order, slots and busy thresholds.
 - `vm_watchdog_test.sh`: `src/base/vm_watchdog/vm_watchdog.py` against the reset rules in
   [Services](services.md).
+- `router_patch_test.sh`: `src/nodes/router/tailscale.patch` parses, touches only the Tailscale
+  package's three files and still defines the function the router's Telegraf plugin looks for.
 - `vars_test.sh`: `vars.template.yml` and `vars.yml` (when present) have the same top-level keys,
   and `render_src.sh` explains a missing vars file or a missing closing `...`.
 - `render_test.sh`: a full render of `vars.template.yml` passes every check (skipped by `--fast`,

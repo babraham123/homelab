@@ -9,6 +9,16 @@ set -euo pipefail
 warn() { echo "warning: $*" >&2; }
 die()  { echo "error: $*" >&2; exit 1; }
 
+# Stdin, a script(1) recording, as the text the terminal ended up showing: without CSI and
+# OSC sequences, each line's text before its last carriage return (zsh's PROMPT_SP filler,
+# progress bars redrawing) and characters erased by a backspace.
+clean_terminal() {
+  perl -pe '
+    s/\e\[[0-?]*[ -\/]*[@-~]//g; s/\e\][^\a\e]*(?:\a|\e\\)//g; s/\e[()=>][0-9A-Za-z]?//g;
+    s/\r+\n/\n/g; s/[^\n]*\r//g; 1 while s/[^\x08]\x08//;
+  '
+}
+
 # Prints the template data: the YAML vars on stdin, then the node inventory under DIR
 # (DIR/<node>/inventory.yml) as one mapping under `nodes:`, in node-name order, then the
 # lists tools/inventory.py derives from both as `inv:`. jinjanate takes one data file, so

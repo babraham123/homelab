@@ -6,6 +6,16 @@ servers ([guide](guides/claude_telemetry.md)). The alert rules in `src/services/
 and the dashboards in `src/services/grafana/dashboards/` hold the full set; every query below was
 run against the live instances.
 
+Calling the MCP tools:
+
+- Times are absolute, RFC 3339 in UTC (`2026-12-18T08:00:00Z`); `1h` or `now-1h` is refused. Work
+  them out from `date -u` first.
+- `start` is required by the logs tools `query`, `hits` and `stats_query_range` and by the metrics
+  tool `query_range`; the logs tool `stats_query` fails without `time`, though its schema calls it
+  optional. The metrics tool `query` takes the expression alone and evaluates it now.
+- `403 Forbidden` from every call: the Mac is off the LAN and the tailnet, which the API routes
+  require. Nothing is wrong with the query.
+
 ## Labels and fields
 
 ### Metric labels
