@@ -89,7 +89,7 @@ direct peer connections come from the endpoint-independent outbound NAT rule ins
 
 **Current state:** the group-based Headscale ACL matrix in
 `src/services/headscale/headscale_acl.hujson.j2` is the active policy (loaded 2026-10-31, headscale
-0.29.7): admins reach the whole tailnet and every subnet, family the LAN, public users only the
+0.29.8): admins reach the whole tailnet and every subnet, family the LAN, public users only the
 published services, guests only the three web hosts' HTTP ports and the gaming VM's Moonlight
 ports. The `public@` user (HAProxy on the VPS) reaches only those web front doors, plus CrowdSec's
 LAPI on secsvcs for the VPS's bouncer. Its `tests` block is checked at every policy load. Tailscale

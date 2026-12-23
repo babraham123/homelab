@@ -456,6 +456,12 @@ Netgate's repo lags FreeBSD's `security/tailscale` port (CE 2.9.0 ships 1.98.5).
 package and lock it until Netgate catches up. Run from the LAN, not over the tailnet, with the
 patch above already applied.
 
+Tailscale 1.106 picks its WireGuard handshake per peer from the capability version Headscale
+reports for that peer, and Headscale before 0.29.8 reports the wrong one: a 1.106 router and a
+1.104 VPS then ping each other (disco) but pass no traffic, and public ingress stops. Before moving
+the router to 1.106 or later, check `headscale version` on the VPS is 0.29.8 or later
+([upgrade](vpnsvcs.md#upgrade)).
+
 - Pause the vm_watchdog (`ssh autoadmin@pve1 pause_vm_watchdog`), back up the pfSense config, and
   take a disk-only snapshot on pve1 (the passthrough NICs rule out RAM state)
 
@@ -507,6 +513,9 @@ pkg lock -y tailscale
   `"NoSNAT": true`; `pfctl -s Anchors | grep -ci tailscale` is `0`; then the patch section's checks.
   In VictoriaLogs, `_time:15m app_name:tailscale` shows the start and
   `_time:1d app_name:* (tskey OR "auth-key")` returns nothing.
+- Verify the VPS path, which the LAN checks above don't cover: `tailscale ping --tsmp -c 2 VPS_TS_IP`
+  answers, `tailscale status | grep vpnsvcs` shows a non-zero `rx`, and a public site loads from
+  outside. No answer with a growing `tx` and `rx 0`: roll back.
 - Resume the vm_watchdog (`ssh autoadmin@pve1 resume_vm_watchdog`). After a few days, delete the
   snapshot (`qm delsnapshot VMID pre-tailscale`) and `rm -r /root/fbsd-repo /root/fbsd-pkgs`.
 - Rollback: `pkg unlock -y tailscale`, `pkg install -f -y -r pfSense tailscale`, restart
