@@ -24,7 +24,8 @@ it to see rendered output, but edit only the templates.
 
 The human applies every change to a node. After committing one, write its deploy, install and
 check commands into the main checkout's `notes/apply.md`, as `docs/agents/apply-notes.md` lays
-out. Reading logs and metrics (`docs/queries.md`) is yours to do.
+out. Root on a node is `ssh -t manualadmin@NODE 'sudo ...'`, in chat as in the notes. Reading logs
+and metrics (`docs/queries.md`) is yours to do.
 
 ## Worktrees
 
