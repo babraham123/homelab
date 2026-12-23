@@ -13,14 +13,16 @@ allowed-tools:
   - Edit
 ---
 
-# /apply FILE [HEADING]
+# /apply [--silent] FILE [HEADING]
 
 Assisted apply session: the human runs every command in a shell recorded by `script`; you read
 the recording, check each result and stage the next command. The human side and the safety model
 are in `docs/guides/claude_apply.md`, the format of FILE in `docs/agents/apply-notes.md`; this is
 your side.
 
-`$ARGUMENTS`: the markdown file, then the rest is HEADING, free text naming the heading to start
+`$ARGUMENTS`: an optional `--silent`, which you pass as the first argument of every
+`tools/apply_step.sh` and `tools/apply_next.sh` call so no step is spoken; then the markdown
+file, then the rest is HEADING, free text naming the heading to start
 at ("4", "Full backup", "Headscale ACLs"). Start at the first heading in the file that contains
 it, case-insensitive, and run to the end of the file. With no HEADING, begin at the first step.
 
@@ -39,8 +41,12 @@ Step 0, ahead of the file's own: `tools/apply_preflight.sh` with the nodes the s
 `FAIL` line stops the session until the human has fixed it (`docs/debugging.md`, "Laptop
 resolvers").
 
-Print the list from HEADING onwards as a numbered table (step, where, command) in the chat
-before staging anything, so the human can correct it with a `# note`.
+Give each step a description: a few plain words on what it achieves, at the level of the change
+and not the command ("put the new alert rules on secsvcs", not "run install_vmalert"). Read it
+from the step's section heading and prose; the command alone rarely says why.
+
+Print the list from HEADING onwards as a numbered table (step, where, description, command) in
+the chat before staging anything, so the human can correct it with a `# note`.
 
 ## 2. Open the session
 
@@ -55,18 +61,18 @@ prompt.
    and stop your turn. It puts TEXT on the recorded shell's prompt line and the clipboard, then
    waits; its notification wakes you with what the terminal showed since.
    - TEXT: the command, the URL of a human step, or `''`
-   - MESSAGE: one line, verdict then next step: "secsvcs failed_units clean → 1c:
-     install_crowdsec secsvcs"
-   - SPEECH: one spoken sentence on what the next step does, in words, no step ids or
-     paths: "Install CrowdSec on secsvcs with warning-level logging."
+   - MESSAGE: one line, verdict then the next step's id and description: "secsvcs
+     failed_units clean → 1c: install CrowdSec on secsvcs"
+   - SPEECH: the description as one spoken sentence, no step ids or paths: "Install
+     CrowdSec on secsvcs with warning-level logging."
 2. Read the output with these checks, in order:
    - **Echo**: the command line the shell echoed is the one you staged, arguments included. A
      missing argument or a joined paste is a wrong step: re-stage it and say what differed.
    - **Note**: a `# ...` line is the human talking. Answer it before anything else.
    - **Result**: compare with the step's expected result and the exit signs in the output.
      `tools/session_log.sh PATTERN` searches what the wake cut or an earlier step showed.
-3. Record the result in FILE (section 5), write one line in the chat (step done, verdict, what
-   comes next) and go to 1.
+3. Record the result in FILE (section 5), write one line in the chat (step done, verdict, the
+   next step's description) and go to 1.
 
 Special steps:
 

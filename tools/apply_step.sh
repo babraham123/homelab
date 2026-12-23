@@ -4,7 +4,7 @@
 # prints what the terminal showed since the staging (tools/wait_prompt.sh), the staged
 # command's echo included.
 # Usage:
-#   tools/apply_step.sh TEXT MESSAGE [SPEECH]
+#   tools/apply_step.sh [--silent] TEXT MESSAGE [SPEECH]
 
 # shellcheck source=tools/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"

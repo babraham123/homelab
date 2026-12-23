@@ -41,17 +41,19 @@ prompt ending in `%` and a space, which the watcher recognises (the powerlevel10
 `❯` and would never wake it), Emacs keys, tab completion, and your `~/.zsh_history` for Ctrl-R
 and Up. Nothing from the session is written back to that history. `ssh` and `tools/*.sh` work as
 usual, interactive sessions included. Then `/apply notes/apply.md Full backup` in Claude Code to
-start at that heading, or `/apply notes/apply.md` for the whole file.
+start at that heading, or `/apply notes/apply.md` for the whole file. `/apply --silent ...` keeps
+the notifications and drops the speech.
 
 Claude's first step is `tools/apply_preflight.sh`, which checks that each node's name resolves to
 its address in `vars.yml` and answers a ping ([laptop resolvers](../debugging.md#laptop-resolvers)).
 
 ## 2. The loop (Claude)
 
-`/apply FILE [HEADING]` (`.claude/skills/apply/SKILL.md`) is Claude's side: it reads the file into
-a step list, stages each step, checks the result against the step's expected output and records
-it in the file. Claude never runs a step's commands itself, and says so in the notification
-before any step that prints a secret, so you can exit the shell first.
+`/apply [--silent] FILE [HEADING]` (`.claude/skills/apply/SKILL.md`) is Claude's side: it reads the
+file into a step list with a few words on what each step achieves, stages each step, checks the
+result against the step's expected output and records it in the file. Claude never runs a step's
+commands itself, and says so in the notification before any step that prints a secret, so you can
+exit the shell first.
 
 The staged command appears on your prompt line by itself when the prompt is empty. Inside
 another shell (`ssh admin@router`, `sudo -i` on a node) or with a line half typed it doesn't;
