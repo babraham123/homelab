@@ -2,8 +2,8 @@
 
 The list of what is committed but not yet on the nodes, and of checks still owed. The human
 applies it, alone or with `/apply` ([guide](../guides/claude_apply.md)); agents only write it.
-`notes/` is gitignored and exists only in the main checkout, so from a worktree edit the main
-checkout's file.
+`notes/` is gitignored and exists only in the main checkout. A session in a worktree can't write
+there: it ends its reply with the section, ready for a main-checkout session to add.
 
 ## When to write it
 
