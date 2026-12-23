@@ -32,7 +32,8 @@ IP=10.10.0.10
 # port 9093
 
 Exec=--config.file="/config/config.yml" --web.config.file="/config/web_config.yml" \
-     --web.external-url="https://alert.janedoe.com"
+     --web.external-url="https://alert.janedoe.com" \
+     --data.retention=336h
 
 Environment=TZ=America/Los_Angeles
 Volume=/etc/opt/alertmanager:/config:ro

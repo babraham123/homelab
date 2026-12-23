@@ -269,8 +269,11 @@ flowchart LR
     components, upstream rule sets
   - "Homelab alerts" dashboard: what is firing and the signals behind it
 - **Delivery**:
-  - Alertmanager: grouped by alert and instance, 30 s wait, 24 h repeat; emails `+alert@` and posts
-    to ntfy-alertmanager
+  - Alertmanager: grouped by alert and instance, 30 s wait, 24 h repeat; emails `+alert@` and
+    posts to ntfy-alertmanager
+  - Slow alerts repeat less often: 7 d for `backups.yml`, `VpsTransferHigh`, `CarFilesWaiting`
+    and `CertExpiringSoon`; 3 d for `TraefikCertExpiry`, `DiskAlmostFull`, `ImageUpdaterStale`
+    and `VMWatchdogOnHold`
   - ntfy-alertmanager: severity → ntfy priority, `host` label → tag; pushes to ntfy's `alert` topic
     (the phone app, iOS via ntfy.sh)
   - Mute for maintenance: OliveTin's Alerts buttons (`ssh autoadmin@secsvcs mute_alerts_4h`,

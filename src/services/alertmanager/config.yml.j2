@@ -54,6 +54,18 @@ route:
     - matchers:
         - alertname="Watchdog"
       receiver: "null"
+    # Slow alerts: they stay firing for days until a manual fix, so a daily repeat only
+    # restates the first notice. --data.retention must outlast repeat_interval, or the
+    # notification log forgets the send and repeats early.
+    # Weekly: backups run weekly; VPS transfer is a rolling 30 days; waiting car files need
+    # a vars.yml edit; CertExpiringCritical takes over from CertExpiringSoon at 3 days.
+    - matchers:
+        - alertname=~"BackupStale|BackupNeverRan|SnapraidStale|VpsTransferHigh|CarFilesWaiting|CertExpiringSoon"
+      repeat_interval: 7d
+    # Every three days: slow, but with no more urgent alert behind them.
+    - matchers:
+        - alertname=~"TraefikCertExpiry|DiskAlmostFull|ImageUpdaterStale|VMWatchdogOnHold"
+      repeat_interval: 3d
     # Blocked image updates: one email a week listing every blocked container on every
     # node. Muted outside the window, so the group's first flush inside it sends, and
     # repeat_interval keeps it to one per window.

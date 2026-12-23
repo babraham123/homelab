@@ -32,7 +32,8 @@ IP={{ inv.addr.secsvcs.alertmanager }}
 # port 9093
 
 Exec=--config.file="/config/config.yml" --web.config.file="/config/web_config.yml" \
-     --web.external-url="https://alert.{{ site.url }}"
+     --web.external-url="https://alert.{{ site.url }}" \
+     --data.retention=336h
 
 Environment=TZ={{ personal.timezone }}
 Volume=/etc/opt/alertmanager:/config:ro
