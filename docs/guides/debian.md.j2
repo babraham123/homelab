@@ -105,6 +105,7 @@ echo 'export EDITOR="vim"' >> ~/.zshrc
 ```zsh
 ...
 ZSH_THEME="powerlevel10k/powerlevel10k"
+export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=244"
 ...
 plugins=(zsh-autosuggestions zsh-syntax-highlighting git)
 ```
