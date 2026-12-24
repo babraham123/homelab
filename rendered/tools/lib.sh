@@ -9,6 +9,10 @@ set -euo pipefail
 warn() { echo "warning: $*" >&2; }
 die()  { echo "error: $*" >&2; exit 1; }
 
+# Whether a script(1) process is recording to LOG (tools/apply_shell.sh). Anchored: a shell
+# whose command line only mentions the log is not a recording. Usage: recording LOG
+recording() { pgrep -qf "^script .*${1}( |\$)"; }
+
 # Stdin, a script(1) recording, as the text the terminal ended up showing: without CSI and
 # OSC sequences, each line's text before its last carriage return (zsh's PROMPT_SP filler,
 # progress bars redrawing) and characters erased by a backspace.

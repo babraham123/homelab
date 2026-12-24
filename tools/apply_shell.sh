@@ -12,7 +12,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 log=${1:-notes/session.log}
 fifo=${log%.log}.fifo
-! pgrep -qf "script .*${log}" || die "a session is already recording to ${log}"
+! recording "$log" || die "a session is already recording to ${log}"
 
 mkdir -p "$(dirname "$log")"
 rm -f "$fifo"

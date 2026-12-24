@@ -32,6 +32,8 @@ Read FILE. A step is one of:
 
 - a command line inside a fenced block, run from where the block's `# On ...` / `# From ...`
   comment says. A `\`-continued command is one step, joined with spaces.
+  A login to a node is its own step, and the steps after it run in that shell until an `exit`
+  step. There the command is on the clipboard only, so MESSAGE says "paste".
 - a `# ...` comment or a `- Check:` line that asks for a human action (browser, phone, console)
   or states an expected result: these are checks, attached to the command before them or staged
   as human steps
@@ -45,15 +47,18 @@ Give each step a description: a few plain words on what it achieves, at the leve
 and not the command ("put the new alert rules on secsvcs", not "run install_vmalert"). Read it
 from the step's section heading and prose; the command alone rarely says why.
 
-Print the list from HEADING onwards as a numbered table (step, where, description, command) in
-the chat before staging anything, so the human can correct it with a `# note`.
+Before staging anything, tell the human in the chat what the session is for, so they can correct
+it with a `# note`: a short numbered list of goals from HEADING onwards, in order, each with what
+changes, what they will notice and any decision they will face. Then one line on what is left out
+and what it waits on. Keep the step list and its commands to yourself; each command is shown when
+it is staged.
 
 ## 2. Open the session
 
-`tools/wait_prompt.sh` dies with the start command, `tools/apply_shell.sh`, when no `script`
-process holds `notes/session.log`. Then stage that command with `tools/apply_next.sh`, show it
-in the chat too, and go to step 3 once the human has started it. The first wake is the plain `%`
-prompt.
+Stage the start command, `tools/apply_shell.sh`, with `tools/apply_next.sh` and show it in the
+chat too. Run `tools/wait_prompt.sh --start` with `run_in_background`: it returns at the recorded
+shell's first `%` prompt, and you go to section 3. If the human says a session is already
+recording, stop that wait and stage the first step.
 
 ## 3. The loop
 

@@ -36,13 +36,12 @@ From the repo root:
 tools/apply_shell.sh
 ```
 
-It starts zsh under `script` with `tools/apply_zsh/.zshrc` in place of your own rc files: a
-prompt ending in `%` and a space, which the watcher recognises (the powerlevel10k prompt ends in
-`❯` and would never wake it), Emacs keys, tab completion, and your `~/.zsh_history` for Ctrl-R
-and Up. Nothing from the session is written back to that history. `ssh` and `tools/*.sh` work as
-usual, interactive sessions included. Then `/apply notes/apply.md Full backup` in Claude Code to
-start at that heading, or `/apply notes/apply.md` for the whole file. `/apply --silent ...` keeps
-the notifications and drops the speech.
+It starts zsh under `script` with `tools/apply_zsh/.zshrc` in place of your own rc files: a plain
+prompt ending in `%` and a space, which keeps the recording readable, Emacs keys, tab completion,
+and your `~/.zsh_history` for Ctrl-R and Up. Nothing from the session is written back to that
+history. `ssh` and `tools/*.sh` work as usual, interactive sessions included. Then `/apply
+notes/apply.md Full backup` in Claude Code to start at that heading, or `/apply notes/apply.md` for
+the whole file. `/apply --silent ...` keeps the notifications and drops the speech.
 
 Claude's first step is `tools/apply_preflight.sh`, which checks that each node's name resolves to
 its address in `vars.yml` and answers a ping ([laptop resolvers](../debugging.md#laptop-resolvers)).
@@ -50,14 +49,14 @@ its address in `vars.yml` and answers a ping ([laptop resolvers](../debugging.md
 ## 2. The loop (Claude)
 
 `/apply [--silent] FILE [HEADING]` (`.claude/skills/apply/SKILL.md`) is Claude's side: it reads the
-file into a step list with a few words on what each step achieves, stages each step, checks the
-result against the step's expected output and records it in the file. Claude never runs a step's
-commands itself, and says so in the notification before any step that prints a secret, so you can
-exit the shell first.
+file into a step list, tells you the session's goals, stages each step, checks the result against
+the step's expected output and records it in the file. Claude never runs a step's commands itself,
+and says so in the notification before any step that prints a secret, so you can exit the shell
+first.
 
 The staged command appears on your prompt line by itself when the prompt is empty. Inside
-another shell (`ssh admin@router`, `sudo -i` on a node) or with a line half typed it doesn't;
-paste it from the clipboard.
+another shell (`ssh admin@router`, a login on a node) or with a line half typed it doesn't;
+paste it from the clipboard. Claude still wakes when a command finishes there.
 
 ## 3. Human steps and notes
 
