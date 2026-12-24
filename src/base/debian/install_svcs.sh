@@ -80,8 +80,8 @@ case $1 in
     apt update
     apt install -y trivy
     # github.com/babraham123/podman-image-updater, pinned to a release and its asset's hash
-    tag=v1.1.3
-    sha=4c0c92938d21033fa5ef171e58e040faf00136b6ce2453b49ece33b8cfd14c27
+    tag=v1.1.4
+    sha=14e439e4313f8d4a3f3dbbd02ee56e8b03a124d9597a486c3e1b7548d900fade
     fetch_pinned "https://github.com/babraham123/podman-image-updater/releases/download/${tag}/image_updater" \
       "$sha" image_updater
     install -D image_updater /usr/local/bin/image_updater

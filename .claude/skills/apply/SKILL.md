@@ -86,7 +86,8 @@ Special steps:
   is recorded in FILE and the session moves on or stops; another session makes the change.
 - **scan gate**: an image the gate blocked is the human's decision. Gather every blocked image
   on the node into one table in the chat (container, findings, your read of the exposure) with
-  the accept command under it, one `image_updater accept` per line. Never stage an accept.
+  the accept command under it, one `image_updater accept` naming every container. Never
+  stage an accept.
 - **secret-printing** (`age -d`, a secrets file, a password export): MESSAGE says "exit script
   first", TEXT is `''`, and the step is staged after the human's note that they're back
 - **wait with no command** ("within 15 min"): MESSAGE says how long and what to look for; the
