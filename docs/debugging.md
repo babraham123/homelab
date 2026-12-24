@@ -420,7 +420,7 @@ tailscale ping --tsmp ROUTER_TS_IP       # tailscale layer only
 tailscale ping --tsmp SUBNET_IP
 tailscale ping --icmp SUBNET_IP          # through the subnet router
 ping -c1 SUBNET_IP
-curl -v SUBNET_IP
+curl -v SUBNET_IP                        # from the VPS: https://push.SITE_URL/v1/health instead
 journalctl -eu tailscaled
 
 # Routing and firewall on a Linux client

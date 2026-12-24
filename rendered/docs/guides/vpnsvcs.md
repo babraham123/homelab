@@ -453,3 +453,13 @@ journalctl -u deadman --no-pager | tail       # silent when healthy
 
 - [Headscale docs](https://github.com/juanfont/headscale/blob/main/docs/setup/upgrade.md)
 - Back up first, on pve1: `/root/homelab-rendered/src/nodes/pve1/collect_stage.sh vpnsvcs`
+- Verify afterwards, on vpnsvcs. The HTTPS check asks for ntfy's health, a request the VPS already
+  makes (`deadman.sh`): any other request from the VPS to a home Traefik, a bare address included,
+  fires `ProxyChainBroken` ([networking](../networking.md#the-client-ip)).
+
+```bash
+headscale version
+sudo headscale nodes list                              # router and vpnsvcs online
+sudo tailscale ping --tsmp -c 2 ROUTER_TS_IP           # pong via TSMP
+curl -fsS -m 5 https://push.janedoe.com/v1/health   # {"healthy":true}, across the tunnel
+```
