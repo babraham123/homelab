@@ -166,12 +166,16 @@ pve_task() {
 
 # Snapshot mode keeps the VMs running; PBS stores only the chunks that changed since
 # the last run. The notes template names each backup after its guest in the PBS UI.
+# vzdump sends no notification of its own: the orchestrator reports each step, and
+# Proxmox's default target mails root through the host's own MTA, which Gmail refuses from
+# a home address (pve2 has no relay).
 # pvesh runs the worker in the foreground and prints the task's log ahead of the UPID, so
 # the UPID is picked out of its output.
 vzdump_to() {
   local storage=$1 upid
   shift
   upid=$(pvesh create "/nodes/$(hostname)/vzdump" "$@" --storage "$storage" --mode snapshot \
+    --notification-mode none \
     --notes-template '{{guestname}}' | grep -o 'UPID:[^[:space:]]*' | tail -n 1)
   pve_task "$upid"
 }
