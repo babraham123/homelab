@@ -15,7 +15,7 @@ Once a year
 
 - WiFi AP firmware
   - Download the firmware bin, [TP-Link
-    EAP660](https://support.omadanetworks.com/en/download/firmware/eap660-hd/v1/)
+    EAP660](https://support.omadanetworks.com/us/download/firmware/eap660-hd/v1/)
   - Go to AP's admin console (https://wifi.SITE_URL) >> System >> Firmware Update
   - Make sure to apply every incremental update
 
