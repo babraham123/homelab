@@ -2,11 +2,12 @@
 # Blocks until a recorded shell session (docs/guides/claude_apply.md) has new output and is
 # back at a prompt, then prints that output with terminal escapes stripped. Claude runs it in
 # the background, so it's woken once per finished command instead of polling the log.
-# A prompt is a last line ending in "$ ", "# " or "% " (remote bash, root, local zsh), or a
-# recording that ends as a line editor opens (ESC[?2004h, which zsh sends after any prompt, the
-# nodes' powerlevel10k one included), after 2 s without output. A pause while typing, a long
-# sleep, sudo's password prompt or a progress line like "45%" doesn't match, so the wait lasts
-# as long as the command does.
+# A prompt is a last line ending in "$ ", "# " or "% " (remote bash, root, local zsh), pfSense's
+# tcsh prompt ("[2.9.2-RELEASE][admin@router.example.com]/root: "), or a recording that ends as
+# a line editor opens (ESC[?2004h, which zsh sends after any prompt, the nodes' powerlevel10k
+# one included), after 2 s without output. A pause while typing, a long sleep, sudo's password
+# prompt or a progress line like "45%" doesn't match, so the wait lasts as long as the command
+# does.
 # The output is cut for reading: podman's container create/init/start journal lines and
 # systemctl's process tree are dropped, lines end at 400 characters and only the last 200
 # lines print. tools/session_log.sh reads the rest.
@@ -45,6 +46,9 @@ readable() {
   '
 }
 
+# "[VERSION][USER@HOST]CWD: ", anchored at both ends so pfSense's menu ("Enter an option: ")
+# and a password prompt don't count
+pfsense_prompt='^\[[^]]+\]\[[^]@]+@[^]]+\][^ ]*: $'
 size_of() { stat -f %z "$log"; }
 start=${from:-$(size_of)}
 last=$(size_of)
@@ -56,7 +60,8 @@ while sleep 0.5; do
   if (( size != last )); then last=$size quiet=0; continue; fi
   if (( size == start || ++quiet < 4 )); then continue; fi
   line=$(tail -c 400 "$log" | clean_terminal | awk 'NF { l = $0 } END { printf "%s", l }')
-  if [[ $line =~ [\$#%]\ $ || $(tail -c 8 "$log") == $'\e[?2004h' ]]; then
+  if [[ $line =~ [\$#%]\ $ || $line =~ $pfsense_prompt ||
+        $(tail -c 8 "$log") == $'\e[?2004h' ]]; then
     output=$(tail -c "+$((start + 1))" "$log" | clean_terminal | readable)
     lines=$(printf '%s\n' "$output" | wc -l | tr -d ' ')
     if (( lines > 200 )); then
