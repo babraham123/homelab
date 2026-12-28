@@ -6,10 +6,10 @@
       "images": [
         {
           "container": "traefik",
-          "image": "localhost/library/traefik:v3.7",
+          "image": "localhost/library/traefik:v3.8",
           "service": "traefik",
           "trivyignore": "/root/homelab-rendered/src/services/traefik/.trivyignore",
-          "upstream": "docker.io/library/traefik:v3.7"
+          "upstream": "docker.io/library/traefik:v3.8"
         },
         {
           "container": "crowdsec_appsec",
@@ -168,10 +168,10 @@
         },
         {
           "container": "traefik",
-          "image": "localhost/library/traefik:v3.7",
+          "image": "localhost/library/traefik:v3.8",
           "service": "traefik",
           "trivyignore": "/root/homelab-rendered/src/services/traefik/.trivyignore",
-          "upstream": "docker.io/library/traefik:v3.7"
+          "upstream": "docker.io/library/traefik:v3.8"
         },
         {
           "container": "victoriametrics",
@@ -263,10 +263,10 @@
       "images": [
         {
           "container": "traefik",
-          "image": "localhost/library/traefik:v3.7",
+          "image": "localhost/library/traefik:v3.8",
           "service": "traefik",
           "trivyignore": "/root/homelab-rendered/src/services/traefik/.trivyignore",
-          "upstream": "docker.io/library/traefik:v3.7"
+          "upstream": "docker.io/library/traefik:v3.8"
         },
         {
           "container": "crowdsec_appsec",
