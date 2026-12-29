@@ -7,7 +7,7 @@ services:
     ip: 6
     subdomain: homeproxy
     admin: true
-    upstream: docker.io/library/traefik:v3.7
+    upstream: docker.io/library/traefik:v3.8
   crowdsec_appsec:
     shared: true
     ip: 23

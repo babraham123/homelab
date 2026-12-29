@@ -11,7 +11,7 @@ http:
       middlewares:
         - s403-path@file
       tls:
-        options: intermediate@file
+        options: modern@file
         certResolver: le-http-production
     pve2:
       <<: *acme_service

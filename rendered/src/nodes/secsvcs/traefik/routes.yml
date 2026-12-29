@@ -16,7 +16,7 @@ http:
         - authelia@file
         - secure-headers@file
       tls:
-        options: intermediate@file
+        options: modern@file
         certResolver: le-http-production
     authelia:
       <<: *service
@@ -43,7 +43,7 @@ http:
         - authelia@file
         - secure-headers@file
       tls:
-        options: intermediate@file
+        options: modern@file
         certResolver: le-http-production
     victoriametrics-ui-telemetry:
       parentRefs: [victoriametrics-ui]
@@ -87,7 +87,7 @@ http:
         - authelia@file
         - secure-headers@file
       tls:
-        options: intermediate@file
+        options: modern@file
         certResolver: le-http-production
     victorialogs-ui-telemetry:
       parentRefs: [victorialogs-ui]
@@ -126,7 +126,7 @@ http:
         - authelia@file
         - secure-headers@file
       tls:
-        options: intermediate@file
+        options: modern@file
         certResolver: le-http-production
     alertmanager-ui-telemetry:
       parentRefs: [alertmanager-ui]

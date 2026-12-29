@@ -23,7 +23,7 @@ services:
     ip: 6
     subdomain: secproxy
     admin: true
-    upstream: docker.io/library/traefik:v3.7
+    upstream: docker.io/library/traefik:v3.8
     update_last: true
   victoriametrics:
     ip: 7

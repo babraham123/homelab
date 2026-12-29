@@ -23,7 +23,7 @@
         - authelia@file
         - secure-headers@file
       tls:
-        options: intermediate@file
+        options: modern@file
         certResolver: le-http-production
     {{ name }}-ui-telemetry:
       parentRefs: [{{ name }}-ui]
@@ -56,7 +56,7 @@ http:
         - authelia@file
         - secure-headers@file
       tls:
-        options: intermediate@file
+        options: modern@file
         certResolver: le-http-production
     authelia:
       <<: *service
