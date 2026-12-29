@@ -65,8 +65,8 @@ if ($phase eq 'pre-start') {
     # unexpectedly.
     # print "$vmid stopped. Doing cleanup.\n";
 
-} else {
-    die "got unknown phase '$phase'\n";
 }
+# Any other phase is left alone: PVE adds phases between releases (9.3 calls
+# 'post-pci-prepare'), and a failing hook can abort the guest's start.
 
 exit(0);
