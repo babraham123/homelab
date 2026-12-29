@@ -26,6 +26,9 @@ Guide to create a Windows VM.
 - Login with `a@a.com` for local acct
 - Install rest of drivers
   - ISO drive > `virtio-win-gt-x64`, double click, install
+  - Then empty the ISO drive (Hardware > the CD/DVD drive > Do not use any media): Proxmox warns at
+    every start about driver ISO versions with known issues, and a task that ends with a warning
+    fails the VM's backup step
 - Setup RDP
   - In Start menu search for `remote desktop settings`, enable
   - On mac, verify connection
